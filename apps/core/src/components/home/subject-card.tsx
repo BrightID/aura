@@ -15,7 +15,7 @@ import type {
   BrightIdBackupConnection,
   ConnectionLevel,
 } from '@aura/domain/types/aura';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 const LEVEL_COLORS: Record<ConnectionLevel, string> = {
   reported: 'text-destructive',

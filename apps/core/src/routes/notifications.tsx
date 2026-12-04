@@ -15,7 +15,7 @@ import { formatDuration } from '@/shared/lib/time';
 import { categoryLabel } from '@aura/domain/labels';
 import type { NotificationAlert } from '@aura/domain/notifications';
 import { EvaluationCategory } from '@aura/domain/types/evaluations';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 const CATEGORY_FILTERS: { label: string; value: EvaluationCategory | null }[] =
   [

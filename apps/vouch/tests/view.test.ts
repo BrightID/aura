@@ -163,6 +163,12 @@ test('topRole and canRate', () => {
   expect(canRate(api, 'idris', 'question')).toBe(false);
   expect(canRate(api, 'auryn', 'player')).toBe(true);
   expect(canRate(api, 'lena', 'trainer')).toBe(false);
+  // philip is a founder with no player level, so he may still answer operator
+  // questions. His manager level comes from the uniquenessManagers seed, so he
+  // may rate trainers. tomas is a trainer but not a manager.
+  expect(canRate(api, 'philip', 'question')).toBe(true);
+  expect(canRate(api, 'philip', 'trainer')).toBe(true);
+  expect(topRole(api, 'tomas')).toBe('Trainer');
 });
 
 describe('edges the seed tests miss', () => {

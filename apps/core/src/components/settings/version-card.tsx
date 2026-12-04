@@ -1,4 +1,4 @@
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 export default function VersionCard() {
   return (
     <div

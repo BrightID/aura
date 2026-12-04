@@ -5,7 +5,7 @@ import Avatar from '@/components/home/avatar';
 import { useBackup, useNameResolver } from '@/hooks/use-backup';
 import { useMyEvaluations } from '@/hooks/use-my-evaluations';
 import type { DialogHandle } from '@/components/ui/dialog';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 const MAX_RESULTS = 8;
 

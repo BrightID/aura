@@ -12,7 +12,7 @@ import { useSubjectName } from '@/hooks/use-backup';
 import { useEvaluateSubject } from '@/hooks/use-evaluate-subject';
 import { useMyRating } from '@/hooks/use-my-evaluations';
 import { useViewMode } from '@/hooks/use-view-mode';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 const CONFIDENCE_VALUES = Object.keys(CONFIDENCE_LABELS).map(Number);
 

@@ -1,8 +1,11 @@
+import type { EvaluationCategory } from '@aura/domain/types/evaluations';
+
 // Practice records. Their shapes match the standalone vouch-app
 // (BrightID/vouch-app, which this code is ported from), because rooms store them in the same format.
 
 export type PracticeDomain = 'interfold' | 'uniqueness';
-export type Role = 'subject' | 'player' | 'trainer' | 'manager';
+/** A role's value, such as 'player', from @aura/domain's EvaluationCategory. */
+export type Role = `${EvaluationCategory}`;
 
 export interface Answer {
   domain: PracticeDomain;

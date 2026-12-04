@@ -1,4 +1,4 @@
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 /**
  * Zoom/pan controls for the evaluations chart — ported from the old aura
  * `ZoomControls`. The chart shows a sliding window over the bars; these

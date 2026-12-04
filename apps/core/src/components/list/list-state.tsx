@@ -1,6 +1,6 @@
 import { type JSX, Show } from 'solid-js';
 import ListSkeleton from '@/components/list/list-skeleton';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 export default function ListState(props: {
   loading: boolean;

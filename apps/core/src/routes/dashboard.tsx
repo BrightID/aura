@@ -8,7 +8,7 @@ import { useViewMode } from '@/hooks/use-view-mode';
 import { viewModeToSlug, viewModeToString } from '@aura/domain/view-mode';
 import { PreferredView } from '@aura/domain/types/dashboard';
 import { EvaluationCategory } from '@aura/domain/types/evaluations';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 const VIEWS: { view: PreferredView; gate: EvaluationCategory | null }[] = [
   { view: PreferredView.PLAYER, gate: null },

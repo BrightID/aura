@@ -1,5 +1,5 @@
 import type { JSX } from 'solid-js';
-import { iconUrl } from '@aura/ui/icon';
+import { iconUrl } from './icon';
 
 /**
  * A Lucide icon, looked up by name among the icons bundled in @aura/ui (see

@@ -16,7 +16,8 @@ import EvaluationCard from '@/components/evaluation/evaluation-card';
 import ProfileNotFoundHint from '@/components/home/profile-not-found-hint';
 import IncrementalList from '@/components/list/incremental-list';
 import ListState from '@/components/list/list-state';
-import { roleColor, roleIcon } from '@/shared/lib/role-style';
+import { roleColor } from '@/shared/lib/role-style';
+import { roleIcon } from '@aura/domain/labels';
 import ConnectionCard from '@/components/subject/connection-card';
 import EvidenceHelp from '@/components/subject/evidence-help';
 import SubjectProfileCard from '@/components/subject/subject-profile-card';
@@ -33,7 +34,7 @@ import { isNotFound } from '@aura/domain/http';
 import { categoryLabel } from '@aura/domain/labels';
 import { PreferredView } from '@aura/domain/types/dashboard';
 import { EvaluationCategory } from '@aura/domain/types/evaluations';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 type ProfileTab = 'overview' | 'evaluations' | 'connections' | 'activity';
 

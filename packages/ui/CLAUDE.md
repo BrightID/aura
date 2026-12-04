@@ -7,7 +7,7 @@
 ```bash
 bun run test:visual   # from the repo root: screenshot check of every app (scripts/visual-check.mjs)
 bun test              # toast store tests (src/toast.test.ts)
-bun run check-types   # tsc for src/toast.ts and src/icon.ts
+bun run check-types   # tsc for src/toast.ts, src/icon.ts and src/icon-solid.tsx
 ```
 
 There is no build: the apps import `src/` directly through the `exports` in package.json.
@@ -17,6 +17,7 @@ There is no build: the apps import `src/` directly through the `exports` in pack
 - `src/tokens.css`: design tokens on `:root, .dark` and `.light, .aura-theme-light` (the same light palette; the dashboard's widget preview uses the second class). Every app and every component reads these, so a rename here breaks all of them.
 - `src/aura.css`: imports the tokens, maps them to Tailwind colours in `@theme inline`, and defines the `.a-*` classes in `@layer components`.
 - `src/icon.ts` and `src/icons/`: `iconUrl(name)` returns the bundled SVG for `.a-icon`. Only the icons copied into `src/icons/` exist; copy new ones from `node_modules/lucide-static/icons/` (pinned to `LUCIDE_VERSION`). `src/vite-env.d.ts` types `import.meta.glob` for this package's own type check.
+- `src/icon-solid.tsx`: the `Icon` Solid component (`@aura/ui/icon-solid`) that core and vouch draw icons with. It is the only file here that needs `solid-js`, a peer dependency.
 - `src/toast.ts`: the toast store. It mutates each toast object in place and `emit()` sends the array, so a renderer must key its nodes by toast (or id) and still see in-place changes; keying by position reuses a dismissed toast's node for the next one. See `apps/core/src/components/ui/toaster.tsx` and `apps/dashboard/app/components/aura-toaster.tsx`.
 
 ## Rules for aura.css

@@ -5,7 +5,6 @@ import {
   Ago,
   AnswerControl,
   Back,
-  Icon,
   Chip,
   DoneState,
   Meta,
@@ -13,6 +12,7 @@ import {
   VoteCell,
   VoteList,
 } from '@/components';
+import Icon from '@aura/ui/icon-solid';
 import { deriveHistory, deriveStatus, votes } from '@/model/derive';
 import {
   Q,

@@ -5,7 +5,7 @@ import type { SubjectRatedState, SubjectSort } from '@/hooks/use-subjects-list';
 import { toTitleCase } from '@/shared/lib/text';
 import type { ConnectionLevel } from '@aura/domain/types/aura';
 import type { DialogHandle } from '@/components/ui/dialog';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 type Controls = ReturnType<typeof useSubjectsList>;
 

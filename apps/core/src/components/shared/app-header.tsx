@@ -4,7 +4,7 @@ import GlobalSearch from '@/components/search/global-search';
 import NotificationBell from '@/components/shared/notification-bell';
 import { toRouterPath } from '@/shared/lib/urls';
 import { authStore } from '@/store/auth';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /**
  * Persistent app header, ported from the old `DefaultHeader`: home link on the
