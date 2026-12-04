@@ -79,7 +79,7 @@
     cursor: pointer;
   }
   .vouch-row[data-tap]:hover {
-    background: color-mix(in oklch, var(--foreground) 5%, transparent);
+    background-color: color-mix(in oklch, var(--foreground) 5%, transparent);
   }
   /* A Section's rows, one rule between each. */
   .vouch-list {
@@ -89,10 +89,28 @@
   .vouch-list > :not(:first-child) {
     border-top: 1px solid var(--border);
   }
+  /* A row bleeds 0.5rem each side so its hover fills past the text; its rule
+     is drawn inset by the same amount so it lines up with the text. */
+  .vouch-list > .vouch-row:not(:first-child) {
+    border-top: none;
+    background-image: linear-gradient(var(--border), var(--border));
+    background-position: 0.5rem 0;
+    background-size: calc(100% - 1rem) 1px;
+    background-repeat: no-repeat;
+  }
   .vouch-section-title {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+  /* A group inside a part (Player asks, Later) is a small muted label, so
+     it reads as under the part's heading (To answer, Done). */
+  .vouch-section-title[data-level='5'] {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
   }
   summary.vouch-section-title {
     cursor: pointer;
@@ -104,6 +122,7 @@
   .vouch-caret {
     transition: transform 0.15s;
   }
+  .vouch-caret[data-open='true'],
   details[open] > summary .vouch-caret {
     transform: rotate(90deg);
   }
@@ -128,6 +147,40 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Secondary actions (Back, Not now, Ignore, Undo, Close, Copy) are quiet,
+     so teal marks only the main action and the current tab. */
+  .vouch-app .a-button[data-variant='ghost'] {
+    --_c: var(--muted-foreground);
+  }
+  .vouch-app .a-button[data-variant='ghost']:hover:not(:disabled) {
+    --_fg: var(--foreground);
+  }
+  /* A ghost button that starts a line (.vouch-flush, or the first child of
+     .vouch-lead when that child is a button): its text lines up with the
+     text around it instead of sitting inside the button's padding. Plain
+     text leading a .vouch-lead row, such as "Skipped", has no padding to
+     cancel, so it is not moved. */
+  .vouch-flush,
+  .vouch-lead > .a-button:first-child {
+    margin-inline-start: -0.75rem;
+  }
+  /* Every Vouch progress bar counts Yes answers, so it fills in Yes green. */
+  .vouch-app .a-progress::-webkit-progress-value {
+    background: var(--aura-success);
+  }
+  .vouch-app .a-progress::-moz-progress-bar {
+    background: var(--aura-success);
+  }
+  /* A picked option (a live answer's confidence) is teal, like the
+     current tab, not aura's blue accent. */
+  .vouch-app .a-toggle[aria-pressed='true'] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* The person picked in the Practice drawer. */
+  .vouch-row[aria-pressed='true'] {
+    background-color: color-mix(in oklch, var(--primary) 12%, transparent);
+  }
   .vouch-link {
     color: var(--primary);
     font-size: 0.875rem;
@@ -150,6 +203,20 @@
     touch-action: manipulation;
     user-select: none;
   }
+  /* Before an answer, Yes and No sit on a neutral border with only their
+     word in colour; the chosen one fills with its own colour, not the
+     primary that aura gives every pressed button. */
+  .answer-slot[data-variant='outline'] {
+    --_bd: var(--border);
+  }
+  .answer-slot[data-variant='outline']:hover:not(:disabled) {
+    --_bd: var(--_c);
+  }
+  .answer-slot[aria-pressed='true'],
+  .answer-slot[aria-pressed='true']:hover:not(:disabled) {
+    --_fg: var(--_c-fg);
+    background: var(--_c);
+  }
   .conf-segs {
     display: flex;
     gap: 0.25rem;
@@ -160,7 +227,10 @@
     flex: 1;
     height: 0.25rem;
     border-radius: 9999px;
-    background: color-mix(in oklch, currentColor 25%, transparent);
+    background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+  }
+  .answer-slot[aria-pressed='true'] .conf-segs i {
+    background: color-mix(in oklch, currentColor 35%, transparent);
   }
   .conf-segs i[data-filled='true'] {
     background: currentColor;

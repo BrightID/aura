@@ -148,13 +148,6 @@ export function Chip(props: { status: string; state?: string }) {
   );
 }
 
-/** A role name in its role colour. */
-export const RoleWord = (props: { role: string; children: JSX.Element }) => (
-  <span class="role-word" data-role={props.role}>
-    {props.children}
-  </span>
-);
-
 /**
  * The ← Back link. It always opens `to`, the page the caller names (Home or
  * Requests), with ?room= kept. It never steps back in browser history, which
@@ -168,7 +161,7 @@ export function Back(props: { to: '/' | '/requests' }) {
   return (
     <A
       href={href(props.to)}
-      class="a-button self-start"
+      class="a-button vouch-flush self-start"
       data-variant="ghost"
       data-size="sm"
     >
@@ -425,7 +418,7 @@ export function ChoiceControl(props: { subject: string }) {
     </Show>
   );
   return (
-    <div class="flex items-center gap-2 text-sm" aria-live="polite">
+    <div class="vouch-lead flex items-center gap-2 text-sm" aria-live="polite">
       <Show when={chosen() !== 'ignored'} fallback={<span>Ignored</span>}>
         <Show when={chosen() === 'later'}>
           <span>Skipped</span>

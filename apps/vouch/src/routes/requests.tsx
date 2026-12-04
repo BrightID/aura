@@ -1,17 +1,9 @@
 import { For, Show } from 'solid-js';
 import { useApp } from '@/app';
-import {
-  Ago,
-  Chip,
-  Meta,
-  RoleWord,
-  Row,
-  Section,
-  VoteCell,
-} from '@/components';
+import { Ago, Chip, Meta, Row, Section, VoteCell } from '@/components';
 import Icon from '@aura/ui/icon-solid';
 import { deriveHistory, deriveRequestQueue, votes } from '@/model/derive';
-import { QUESTIONS } from '@/model/questions';
+import { Q, QUESTIONS } from '@/model/questions';
 import {
   answerMark,
   answerPath,
@@ -87,8 +79,6 @@ function Queue(props: { p: string }) {
     !answeredCount();
 
   // Each row links to its own answer page; no row has Yes or No buttons here.
-  // At Tailwind's lg width (1024px) and up, To answer is the left column and
-  // Sent and Done the right one; below that they stack.
   return (
     <Show
       when={!empty()}
@@ -99,7 +89,7 @@ function Queue(props: { p: string }) {
         </p>
       }
     >
-      <div class="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div class="flex flex-col gap-6">
         <div class="flex min-w-0 flex-col gap-4">
           <Part title="To answer" count={waitingOnYou()} />
           <Show when={!waitingOnYou()}>
@@ -120,15 +110,7 @@ function Queue(props: { p: string }) {
                         <Chip status="Answered" />
                       )
                     }
-                    sub={
-                      <Meta>
-                        <span>
-                          Wants to be a{' '}
-                          <RoleWord role="player">player</RoleWord>
-                        </span>
-                        <Ago time={x.time} />
-                      </Meta>
-                    }
+                    sub={<Ago time={x.time} />}
                   />
                 )}
               </For>
@@ -150,15 +132,7 @@ function Queue(props: { p: string }) {
                         <Chip status="Answered" />
                       )
                     }
-                    sub={
-                      <Meta>
-                        <span>
-                          Wants to be a{' '}
-                          <RoleWord role="trainer">trainer</RoleWord>
-                        </span>
-                        <Ago time={x.time} />
-                      </Meta>
-                    }
+                    sub={<Ago time={x.time} />}
                   />
                 )}
               </For>
@@ -172,15 +146,7 @@ function Queue(props: { p: string }) {
                     href={href(answerPath(x))}
                     title={label(api, x.from)}
                     tail={<Chip status={x.status} />}
-                    sub={
-                      <Meta>
-                        <span>
-                          Wants to be a{' '}
-                          <RoleWord role="manager">manager</RoleWord>
-                        </span>
-                        <Ago time={x.time} />
-                      </Meta>
-                    }
+                    sub={<Ago time={x.time} />}
                   />
                 )}
               </For>
@@ -195,34 +161,32 @@ function Queue(props: { p: string }) {
                   return (
                     <Row
                       href={href(answerPath(x))}
-                      title={
-                        <>
-                          {label(api, x.from)}{' '}
-                          <span class="text-sm font-normal text-muted-foreground">
-                            <Ago time={x.time} />
-                          </span>
-                        </>
-                      }
+                      title={label(api, x.from)}
                       tail={<Chip status={x.status} />}
                       sub={
-                        <span class="flex flex-wrap items-center gap-2">
-                          <span
-                            class="inline-flex gap-3"
-                            aria-label="Answers for keyholder, self-custody and disclosure"
-                          >
+                        <span class="flex flex-col gap-1">
+                          <span class="inline-flex gap-3">
                             <For each={QUESTIONS}>
                               {(q) => (
-                                <VoteCell votes={votes(api, x.from, q)} />
+                                <span
+                                  class="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                                  title={Q[q]}
+                                >
+                                  <span aria-hidden="true">{Q[q][0]}</span>
+                                  <span class="sr-only">{Q[q]}</span>
+                                  <VoteCell votes={votes(api, x.from, q)} />
+                                </span>
                               )}
                             </For>
                           </span>
-                          <Chip
-                            status={
-                              subject()
+                          <Meta>
+                            <span>
+                              {subject()
                                 ? `Unique · L${subject()}`
-                                : 'Not verified unique'
-                            }
-                          />
+                                : 'Not verified unique'}
+                            </span>
+                            <Ago time={x.time} />
+                          </Meta>
                         </span>
                       }
                     />
@@ -403,13 +367,11 @@ function Queue(props: { p: string }) {
               </For>
             </Section>
           </Show>
-          <p class="a-text" data-variant="muted">
-            {queue().active.length
-              ? queue().incoming.some((x) => x.status === 'Seated')
-                ? 'Seated: can hold threshold-council tickets.'
-                : 'Answer when you’re ready.'
-              : 'You’re done here.'}
-          </p>
+          <Show when={queue().incoming.some((x) => x.status === 'Seated')}>
+            <p class="a-text" data-variant="muted">
+              Seated: can hold threshold-council tickets.
+            </p>
+          </Show>
         </div>
       </div>
     </Show>

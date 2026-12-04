@@ -18,9 +18,12 @@ export default function LiveEvidence() {
       <h1 class="a-head" data-level="2">
         Interfold answers
       </h1>
-      <p class="a-text flex items-center gap-2" data-variant="small">
-        Operator <ShortId id={operator()} />
-      </p>
+      <dl class="grid grid-cols-[auto_1fr] items-center gap-x-3 text-sm">
+        <dt class="text-muted-foreground">Operator</dt>
+        <dd>
+          <ShortId id={operator()} />
+        </dd>
+      </dl>
       <Switch>
         <Match when={!isOperatorId(operator())}>
           <p class="a-text">

@@ -54,9 +54,29 @@ export default function LiveAnswerScreen() {
       <h1 class="a-head" data-level="2">
         Answer about an operator
       </h1>
-      <p class="a-text flex items-center gap-2" data-variant="small">
-        Operator <ShortId id={operator()} />
-      </p>
+      <dl class="grid grid-cols-[auto_1fr] items-center gap-x-3 text-sm">
+        <dt class="text-muted-foreground">Operator</dt>
+        <dd>
+          <ShortId id={operator()} />
+        </dd>
+        <Show
+          when={
+            answerGate(session(), operator(), isOperatorId) === 'ready' &&
+            session()
+          }
+        >
+          {(me) => (
+            <>
+              <dt class="text-muted-foreground">Answering as</dt>
+              <dd>
+                <ShortId id={me().brightId} />
+              </dd>
+              <dt class="text-muted-foreground">Sent to</dt>
+              <dd class="break-all">{LIVE.nodeUrl}</dd>
+            </>
+          )}
+        </Show>
+      </dl>
       <Switch>
         <Match
           when={answerGate(session(), operator(), isOperatorId) === 'invalid'}
@@ -80,13 +100,6 @@ export default function LiveAnswerScreen() {
         <Match when={session()}>
           {(me) => (
             <>
-              <p
-                class="a-text flex flex-wrap items-center gap-x-2"
-                data-variant="muted"
-              >
-                Answering as <ShortId id={me().brightId} /> sent to{' '}
-                {LIVE.nodeUrl}
-              </p>
               {/* Keyed, so moving to another operator's link replaces the
                   Question components; each one's onCleanup disposes its answer. */}
               <Show when={operator()} keyed>

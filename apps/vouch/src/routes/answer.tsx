@@ -190,6 +190,9 @@ function Questions(props: { k: string }) {
                   onClick={() => setOpen(!open())}
                 >
                   <VoteCell votes={votes(api, props.k, q)} />
+                  <span class="vouch-caret flex" data-open={open()}>
+                    <Icon name="chevron-right" />
+                  </span>
                 </button>
               </div>
               <Show when={open()}>
