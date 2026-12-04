@@ -94,6 +94,7 @@ function SignedIn(props: { p: string }) {
   const nodes = () => api.disclosure.get(props.p).nodes;
   const asked = () => operatorAsked(api, props.p);
   const yes = () => operatorYes(api, props.p);
+  const card = () => homeCard(api, props.p);
 
   const nodeRows = () => (
     <For each={nodes()}>
@@ -110,27 +111,25 @@ function SignedIn(props: { p: string }) {
       )}
     </For>
   );
+  // What the operator told us, as label and value side by side.
   const setup = () => (
-    <section class="flex flex-col gap-1">
-      <h3 class="a-head" data-level="5">
-        Your setup
-      </h3>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-border pt-3 text-sm">
       <For each={nodes()}>
         {(node, i) => (
-          <p class="text-sm">
-            <span class="text-muted-foreground">Node {i() + 1}</span>{' '}
-            {node.location}
-          </p>
+          <>
+            <dt class="text-muted-foreground">Node {i() + 1}</dt>
+            <dd>{node.location}</dd>
+          </>
         )}
       </For>
-      <p class="text-sm">
-        <span class="text-muted-foreground">Shared control</span>{' '}
+      <dt class="text-muted-foreground">Shared control</dt>
+      <dd>
         {api.disclosure
           .get(props.p)
           .controlRelationships.map((id) => label(api, id))
           .join(', ') || 'Just me'}
-      </p>
-    </section>
+      </dd>
+    </dl>
   );
   const asks = () => (
     <Show when={asked().length}>
@@ -197,40 +196,6 @@ function SignedIn(props: { p: string }) {
           )}
         </Show>
       </Show>
-      <Show when={isOperator(api, props.p)}>
-        <Card>
-          <h2 class="a-head" data-level="5">
-            Node operator setup
-          </h2>
-          <Show when={yes() < 2}>
-            <p class="a-text" data-variant="muted">
-              You'll need 2 endorsements to run a node.
-            </p>
-          </Show>
-          <ul class="flex flex-col gap-2 text-sm">
-            <Step done>Key</Step>
-            <Step done={!!nodes().length}>Nodes</Step>
-            <Step done={sharedControlDone(api, props.p)}>Shared control</Step>
-            <Step done={yes() >= 2}>
-              <span class="flex flex-col gap-1">
-                <span>
-                  Endorsed{' '}
-                  <Meta>
-                    <span>{yes()} of 2 Yes</span>
-                    <span>{asked().length} asked</span>
-                  </Meta>
-                </span>
-                <progress
-                  class="a-progress"
-                  value={Math.min(yes(), 2)}
-                  max={2}
-                  aria-label="Endorsements"
-                />
-              </span>
-            </Step>
-          </ul>
-        </Card>
-      </Show>
       <Show when={queue().active.length}>
         <A
           class="a-card flex items-center gap-4 no-underline"
@@ -275,12 +240,64 @@ function SignedIn(props: { p: string }) {
           Nothing waiting on you right now.
         </p>
       </Show>
-      {/* For homeCard's other results (choose-role, list-nodes, more-nodes,
-          shared-control, player, trainer, manager) Home shows no card: each card
-          only leads to a flow not ported from vouch-app yet. Add the card with
-          its flow. */}
+      {/* An operator sees the setup checklist until homeCard() returns
+          all-set or held-back; then the card for that result, in the Switch
+          below, replaces it. homeCard()'s other results (choose-role,
+          list-nodes, more-nodes, shared-control, player, trainer, manager)
+          have no card of their own in the Switch yet: each card would open
+          a setup flow Vouch does not have. Add each card together with its
+          flow. */}
+      <Show
+        when={
+          isOperator(api, props.p) &&
+          card() !== 'all-set' &&
+          card() !== 'held-back'
+        }
+      >
+        <Card>
+          <Show when={card() === 'waiting'}>
+            <p class="a-text flex items-center gap-2" data-state="good">
+              <Icon name="circle-check" />
+              You've done your part. Now we wait for their answers.
+            </p>
+          </Show>
+          <h2 class="a-head" data-level="4">
+            Node operator setup
+          </h2>
+          <Show when={yes() < 2}>
+            <p class="a-text" data-variant="muted">
+              You'll need 2 endorsements to run a node.
+            </p>
+          </Show>
+          <ul class="flex flex-col gap-2 text-sm">
+            <Step done>Key</Step>
+            <Step done={!!nodes().length}>Nodes</Step>
+            <Step done={sharedControlDone(api, props.p)}>Shared control</Step>
+            <Step done={yes() >= 2}>
+              <span class="flex flex-col gap-1">
+                <Meta>
+                  <span>Endorsed {yes()} of 2 Yes</span>
+                  <Show when={asked().length}>
+                    <span>{asked().length} asked</span>
+                  </Show>
+                </Meta>
+                <progress
+                  class="a-progress"
+                  value={Math.min(yes(), 2)}
+                  max={2}
+                  aria-label="Endorsements"
+                />
+              </span>
+            </Step>
+          </ul>
+          <Show when={card() === 'waiting' || card() === 'get-endorsed'}>
+            {setup()}
+            {asks()}
+          </Show>
+        </Card>
+      </Show>
       <Switch>
-        <Match when={homeCard(api, props.p) === 'held-back'}>
+        <Match when={card() === 'held-back'}>
           <Card>
             <Title bad>Held back by a No</Title>
             <p class="a-text" data-variant="muted">
@@ -289,30 +306,13 @@ function SignedIn(props: { p: string }) {
             </p>
           </Card>
         </Match>
-        <Match when={homeCard(api, props.p) === 'all-set'}>
+        <Match when={card() === 'all-set'}>
           <Card>
             <Title>You're all set as a node operator</Title>
             <div class="vouch-list">{nodeRows()}</div>
             <A class="vouch-link" href={href('/partner')}>
               What Interfold sees <Icon name="arrow-right" />
             </A>
-          </Card>
-        </Match>
-        <Match when={homeCard(api, props.p) === 'waiting'}>
-          <Card>
-            <p class="a-text flex items-center gap-2" data-state="good">
-              <Icon name="circle-check" />
-              You've done your part. Now we wait for their answers.
-            </p>
-            <Title>You're waiting on endorsements</Title>
-            {setup()}
-            {asks()}
-          </Card>
-        </Match>
-        <Match when={homeCard(api, props.p) === 'get-endorsed'}>
-          <Card>
-            {setup()}
-            {asks()}
           </Card>
         </Match>
       </Switch>

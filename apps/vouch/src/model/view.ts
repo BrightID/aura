@@ -81,8 +81,8 @@ export function ago(t: string | undefined, now = Date.now()) {
         : m < 43200
           ? Math.floor(m / 1440) + 'd'
           : m < 525600
-            ? Math.floor(m / 43200) + 'M'
-            : Math.floor(m / 525600) + 'Y';
+            ? Math.floor(m / 43200) + 'mo'
+            : Math.floor(m / 525600) + 'y';
 }
 
 /** The colour a status word gets: good, bad, pending, dim or none. */

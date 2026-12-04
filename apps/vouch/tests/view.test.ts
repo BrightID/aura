@@ -51,8 +51,8 @@ test('ago rounds down to the largest unit', () => {
     '5m',
     '2h',
     '3d',
-    '2M',
-    '1Y',
+    '2mo',
+    '1y',
   ]);
 });
 
@@ -179,6 +179,13 @@ describe('edges the seed tests miss', () => {
     const before = (minutes: number) =>
       ago(new Date(now - minutes * 60000).toISOString(), now);
     expect([1, 60].map(before)).toEqual(['1m', '1h']);
+  });
+
+  test('ago turns over at exactly 1 day and 30 days', () => {
+    const now = Date.parse('2026-10-01T00:00:00Z');
+    const before = (minutes: number) =>
+      ago(new Date(now - minutes * 60000).toISOString(), now);
+    expect([1440, 43200].map(before)).toEqual(['1d', '1mo']);
   });
 
   test('a founder may rate players without a trainer level; so may a level 1 trainer', () => {

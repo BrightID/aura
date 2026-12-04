@@ -1,5 +1,4 @@
 import {
-  A,
   useLocation,
   useNavigate,
   type RouteSectionProps,
@@ -23,6 +22,12 @@ export default function Shell(props: RouteSectionProps) {
   const atHome = () =>
     location.pathname.replace(/\/$/, '') ===
     import.meta.env.BASE_URL.replace(/\/$/, '');
+  // True on Requests and on the /answer and /past pages its rows open, so
+  // the Requests tab keeps aria-current="page" on all three.
+  const inRequests = () =>
+    /\/(requests|answer|past)(\/|$)/.test(
+      location.pathname.slice(import.meta.env.BASE_URL.length - 1),
+    );
   const persona = () => api.state.persona;
   const waiting = () =>
     persona() === 'newcomer'
@@ -93,7 +98,7 @@ export default function Shell(props: RouteSectionProps) {
   return (
     // At Tailwind's lg width (1024px) and up, the Home and Requests tabs move
     // into a left sidebar beside the page; below that they are a bar above it.
-    <div class="mx-auto flex max-w-md flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-8 lg:p-8">
+    <div class="vouch-app mx-auto flex max-w-md flex-col gap-4 p-4 lg:grid lg:max-w-4xl lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-8 lg:p-8">
       <header class="flex items-center justify-between gap-2 lg:col-span-2">
         <span class="flex items-center gap-2">
           <span class="a-head" data-level="4">
@@ -229,40 +234,58 @@ export default function Shell(props: RouteSectionProps) {
           </form>
         </Show>
       </dialog>
-      <nav
-        class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none"
-        aria-label="App pages"
-      >
-        {/* Home is a plain <a>, not <A end>, and atHome() sets aria-current,
-            true at both /vouch and /vouch/. <A end> resolves its link to
-            /vouch but keeps the slash on the address, so at /vouch/ the two
-            never match and Home is never marked current. The router still
-            catches clicks on a plain <a> and navigates without a page load. */}
-        <a
-          class="a-tab lg:flex-none lg:justify-start"
-          href={app.href(import.meta.env.BASE_URL)}
-          aria-current={atHome() ? 'page' : undefined}
+      {/* A newcomer has only the Home tab. On Home itself that one tab
+          leads nowhere, so the bar is hidden there. Every other page keeps
+          it, so a newcomer can get back to Home from Requests or an answer
+          page. A newcomer lands there by opening a link, or when a practice
+          room is reset, which makes everyone in it a newcomer where they
+          stand. */}
+      <Show when={persona() !== 'newcomer' || !atHome()}>
+        <nav
+          class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none"
+          aria-label="App pages"
         >
-          <Icon name="house" />
-          Home
-        </a>
-        <Show when={persona() !== 'newcomer'}>
-          <A
+          {/* Both tabs are plain <a>, not the router's <A>, and this code
+            sets their aria-current. Home's comes from atHome(), which is
+            true at both /vouch and /vouch/. <A end> would resolve its link
+            to /vouch, never match the address /vouch/, and never mark Home.
+            Requests' comes from inRequests(), which also covers the /answer
+            and /past pages.
+            The router still handles a click on a plain <a> without a page
+            load, but only when the href starts with its base, /vouch/. So
+            each href is BASE_URL plus the page (app.href only adds ?room=).
+            A bare '/requests' would load a page outside Vouch. */}
+          <a
             class="a-tab lg:flex-none lg:justify-start"
-            href={app.href('/requests')}
-            aria-label={`Requests, ${waiting()} waiting`}
+            href={app.href(import.meta.env.BASE_URL)}
+            aria-current={atHome() ? 'page' : undefined}
           >
-            <Icon name="inbox" />
-            Requests
-            <Show when={waiting()}>
-              <span class="a-badge" data-size="xs" aria-hidden="true">
-                {waiting()}
-              </span>
-            </Show>
-          </A>
-        </Show>
-      </nav>
-      <main class="vouch-main flex min-w-0 flex-col gap-4">
+            <Icon name="house" />
+            Home
+          </a>
+          <Show when={persona() !== 'newcomer'}>
+            <a
+              class="a-tab lg:flex-none lg:justify-start"
+              href={app.href(import.meta.env.BASE_URL + 'requests')}
+              aria-current={inRequests() ? 'page' : undefined}
+              aria-label={`Requests, ${waiting()} waiting`}
+            >
+              <Icon name="inbox" />
+              Requests
+              <Show when={waiting()}>
+                <span class="a-badge" data-size="xs" aria-hidden="true">
+                  {waiting()}
+                </span>
+              </Show>
+            </a>
+          </Show>
+        </nav>
+      </Show>
+      {/* From lg width the shell is a two-column grid: the tab bar, then
+          the page. lg:col-start-2 keeps the page in the second column when
+          the tab bar is hidden (a newcomer on Home); without it the page
+          would move into the narrow first column. */}
+      <main class="vouch-main flex min-w-0 flex-col gap-4 lg:col-start-2">
         {props.children}
       </main>
     </div>

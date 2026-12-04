@@ -20,20 +20,22 @@ export default function Partner() {
         <p class="a-text flex items-center gap-2" data-variant="small">
           Public key <ShortId id={key()} />
         </p>
-        <For each={QUESTIONS}>
-          {(q) => (
-            <div class="flex flex-col gap-1">
-              <span class="font-medium">{Q[q]}</span>
-              <p class="a-text" data-variant="small">
-                {QUESTION_TEXT[q]}
-              </p>
-              <span class="flex items-center gap-2 text-sm">
-                <Chip status={partnerAnswer(api, p(), q)} />
-                Level {level(api, p(), q)}
-              </span>
-            </div>
-          )}
-        </For>
+        <div class="vouch-list">
+          <For each={QUESTIONS}>
+            {(q) => (
+              <div class="flex flex-col gap-1 py-3">
+                <span class="font-medium">{Q[q]}</span>
+                <p class="a-text" data-variant="small">
+                  {QUESTION_TEXT[q]}
+                </p>
+                <span class="flex items-center gap-2 text-sm">
+                  <Chip status={partnerAnswer(api, p(), q)} />
+                  Level {level(api, p(), q)}
+                </span>
+              </div>
+            )}
+          </For>
+        </div>
         <p class="a-text" data-variant="muted">
           Signed by the Aura node
         </p>
