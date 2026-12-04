@@ -230,7 +230,7 @@ export default function Shell(props: RouteSectionProps) {
         </Show>
       </dialog>
       <nav
-        class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start lg:bg-transparent lg:p-0 lg:shadow-none"
+        class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none"
         aria-label="App pages"
       >
         {/* Home is a plain <a>, not <A end>, and atHome() sets aria-current,

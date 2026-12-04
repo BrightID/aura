@@ -205,13 +205,24 @@ function SignedIn(props: { p: string }) {
           <h2 class="a-head" data-level="5">
             Node operator setup
           </h2>
+          <Show when={yes() < 2}>
+            <p class="a-text" data-variant="muted">
+              You'll need 2 endorsements to run a node.
+            </p>
+          </Show>
           <ul class="flex flex-col gap-2 text-sm">
             <Step done>Key</Step>
             <Step done={!!nodes().length}>Nodes</Step>
             <Step done={sharedControlDone(api, props.p)}>Shared control</Step>
             <Step done={yes() >= 2}>
               <span class="flex flex-col gap-1">
-                Endorsed · {yes()} of 2
+                <span>
+                  Endorsed{' '}
+                  <Meta>
+                    <span>{yes()} of 2 Yes</span>
+                    <span>{asked().length} asked</span>
+                  </Meta>
+                </span>
                 <progress
                   class="a-progress"
                   value={Math.min(yes(), 2)}
@@ -291,24 +302,11 @@ function SignedIn(props: { p: string }) {
               You've done your part. Now we wait for their answers.
             </p>
             <Title>You're waiting on endorsements</Title>
-            <p class="a-text" data-variant="muted">
-              {yes()} of 2 answered Yes
-            </p>
             {setup()}
             {asks()}
           </Card>
         </Match>
         <Match when={homeCard(api, props.p) === 'get-endorsed'}>
-          <Card>
-            <Title>Get endorsed</Title>
-            <p class="a-text" data-variant="muted">
-              You'll need 2 endorsements to run a node.
-            </p>
-            <p class="a-text">{asked().length} of 2 asked</p>
-            <Show when={yes()}>
-              <p class="a-text">{yes()} of 2 answered Yes</p>
-            </Show>
-          </Card>
           <Card>
             {setup()}
             {asks()}
