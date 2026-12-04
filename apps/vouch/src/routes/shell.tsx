@@ -262,7 +262,9 @@ export default function Shell(props: RouteSectionProps) {
           </A>
         </Show>
       </nav>
-      <main class="flex min-w-0 flex-col gap-4">{props.children}</main>
+      <main class="vouch-main flex min-w-0 flex-col gap-4">
+        {props.children}
+      </main>
     </div>
   );
 }

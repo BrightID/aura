@@ -269,6 +269,12 @@ function SignedIn(props: { p: string }) {
           <Icon name="chevron-right" class="text-muted-foreground" />
         </A>
       </Show>
+      <Show when={!queue().active.length && !isOperator(api, props.p)}>
+        <p class="a-text flex items-center gap-2" data-variant="muted">
+          <Icon name="inbox" />
+          Nothing waiting on you right now.
+        </p>
+      </Show>
       {/* For homeCard's other results (choose-role, list-nodes, more-nodes,
           shared-control, player, trainer, manager) Home shows no card: each card
           only leads to a flow not ported from vouch-app yet. Add the card with
