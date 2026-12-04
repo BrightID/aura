@@ -5,6 +5,7 @@ import {
   Ago,
   AnswerControl,
   Back,
+  Icon,
   Chip,
   DoneState,
   Meta,
@@ -71,11 +72,6 @@ export default function Answer() {
             {kind === 'player' ? 'a player' : kind}
           </h1>
           <section class="a-card flex flex-col gap-2" data-variant="default">
-            <Show when={kind === 'player'}>
-              <span class="font-medium">
-                {label(api, params.subject!)} · Wants to be a player
-              </span>
-            </Show>
             <p class="a-text">
               Should {label(api, params.subject!)} be a {kind}?
             </p>
@@ -131,7 +127,7 @@ function Questions(props: { k: string }) {
         Answer {label(api, props.k)}
       </h1>
       <p class="flex flex-wrap items-center gap-1">
-        <Chip status={deriveStatus(api, props.k)} /> ·{' '}
+        <Chip status={deriveStatus(api, props.k)} />
         <Chip
           status={subject() ? `Unique · L${subject()}` : 'Not verified unique'}
         />
@@ -140,7 +136,8 @@ function Questions(props: { k: string }) {
         {HINT}
       </p>
       <details>
-        <summary class="cursor-pointer">
+        <summary class="vouch-section-title">
+          <Icon name="chevron-right" class="vouch-caret" />
           {count(profile().nodes.length, 'node', 'nodes')} · shares control with{' '}
           {profile().controlRelationships.length
             ? count(
@@ -200,7 +197,10 @@ function Questions(props: { k: string }) {
               </Show>
               <p class="a-text">{SHORT_QUESTION_TEXT[q]}</p>
               <details>
-                <summary class="cursor-pointer text-sm">How to decide</summary>
+                <summary class="vouch-section-title text-sm">
+                  <Icon name="chevron-right" class="vouch-caret" />
+                  How to decide
+                </summary>
                 <p class="a-text" data-variant="small">
                   {QUESTION_TEXT[q]}
                 </p>

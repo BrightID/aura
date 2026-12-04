@@ -104,7 +104,7 @@
   .vouch-caret {
     transition: transform 0.15s;
   }
-  .vouch-section[open] > summary .vouch-caret {
+  details[open] > summary .vouch-caret {
     transform: rotate(90deg);
   }
   /* Facts side by side, a faint dot between them. */

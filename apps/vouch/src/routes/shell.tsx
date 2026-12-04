@@ -20,6 +20,9 @@ export default function Shell(props: RouteSectionProps) {
   // Live, not Practice, and hides the button that picks a practice person.
   const location = useLocation();
   const live = () => isLivePath(location.pathname, import.meta.env.BASE_URL);
+  const atHome = () =>
+    location.pathname.replace(/\/$/, '') ===
+    import.meta.env.BASE_URL.replace(/\/$/, '');
   const persona = () => api.state.persona;
   const waiting = () =>
     persona() === 'newcomer'
@@ -227,13 +230,22 @@ export default function Shell(props: RouteSectionProps) {
         </Show>
       </dialog>
       <nav
-        class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start"
+        class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start lg:bg-transparent lg:p-0 lg:shadow-none"
         aria-label="App pages"
       >
-        <A class="a-tab lg:flex-none lg:justify-start" href={app.href('/')} end>
+        {/* Home is a plain <a>, not <A end>, and atHome() sets aria-current,
+            true at both /vouch and /vouch/. <A end> resolves its link to
+            /vouch but keeps the slash on the address, so at /vouch/ the two
+            never match and Home is never marked current. The router still
+            catches clicks on a plain <a> and navigates without a page load. */}
+        <a
+          class="a-tab lg:flex-none lg:justify-start"
+          href={app.href(import.meta.env.BASE_URL)}
+          aria-current={atHome() ? 'page' : undefined}
+        >
           <Icon name="house" />
           Home
-        </A>
+        </a>
         <Show when={persona() !== 'newcomer'}>
           <A
             class="a-tab lg:flex-none lg:justify-start"
