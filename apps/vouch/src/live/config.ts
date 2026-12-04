@@ -50,5 +50,13 @@ export function livePaths(config: LiveConfig): string[] {
   ];
 }
 
+/**
+ * Whether `pathname`, the browser's path with the router `base` (such as
+ * /vouch/) in front, is a live route. The router's useMatch does not put the base
+ * in front of its pattern, so '/live/*' never matches a path under /vouch/.
+ */
+export const isLivePath = (pathname: string, base: string) =>
+  pathname.startsWith(`${base.replace(/\/$/, '')}/live/`);
+
 /** A BrightID id: 43 characters of A-Z, a-z, 0-9, `-` and `_`. */
 export const isOperatorId = (id: string) => /^[A-Za-z0-9_-]{43}$/.test(id);

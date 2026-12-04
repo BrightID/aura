@@ -8,7 +8,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '../../..');
-const SOURCES = ['apps/core/src', 'apps/interface/src', 'packages/widgets/src'];
+const SOURCES = [
+  'apps/core/src',
+  'apps/interface/src',
+  'apps/vouch/src',
+  'packages/widgets/src',
+];
 
 function* files(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {

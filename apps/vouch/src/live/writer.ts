@@ -364,6 +364,32 @@ export function answerAction(last?: LiveAnswer): 'none' | 'retry' | 'new' {
   return s === 'failed' && last!.posted ? 'retry' : 'new';
 }
 
+/**
+ * How the Yes or No button shows the latest answer `a`. An answer undone in
+ * its window ends in state 'failed', like one the node refused. Either leaves
+ * both buttons unchosen, with no confidence marks lit, and the status line
+ * beside them says what failed. A chosen answer reads Sending until the node
+ * applies it, because the live spec lets an answer show as given only in state
+ * 'applied'.
+ */
+export function answerLook(
+  a: Pick<LiveAnswer, 'answer' | 'state'> | undefined,
+  yes: boolean,
+  picked: number,
+) {
+  const chosen = a?.answer.yes === yes && a.state !== 'failed';
+  const pending = chosen && a!.state !== 'applied';
+  // A chosen button's label gives the confidence it was sent with. The other
+  // button's gives the picker's, which is what pressing it would send.
+  const conf = chosen ? a!.answer.confidence : picked;
+  return {
+    chosen,
+    pending,
+    filled: chosen ? conf : 0,
+    label: `${yes ? 'Yes' : 'No'}, confidence ${conf} of 4${pending ? ', sending' : ''}`,
+  };
+}
+
 /** What the answer screen can offer, before any answer is given. */
 export function answerGate(
   session: CoreSession | null,

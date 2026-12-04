@@ -95,7 +95,7 @@ export function stateClass(s: string) {
     )
   )
     return 'good';
-  if (/^(No|Disputed|Held back|Declined)/.test(s) || /disputed/.test(s))
+  if (/^(No\b|Disputed|Held back|Declined)/.test(s) || /disputed/.test(s))
     return 'bad';
   if (/^(Pending|Waiting|Sent)/.test(s) || /pending|player ask/i.test(s))
     return 'pending';

@@ -59,6 +59,11 @@ test('ago rounds down to the largest unit', () => {
 test('stateClass colours status words', () => {
   expect(stateClass('Seated')).toBe('good');
   expect(stateClass('Disputed')).toBe('bad');
+  expect(stateClass('No')).toBe('bad');
+  expect(stateClass('Not decided yet')).toBe('');
+  expect(stateClass('Held back by a No')).toBe('bad');
+  expect(stateClass('Declined')).toBe('bad');
+  expect(stateClass('Waiting')).toBe('pending');
   expect(stateClass('Player ask')).toBe('pending');
   expect(stateClass('Not verified unique')).toBe('dim');
   expect(stateClass('New')).toBe('');

@@ -5,8 +5,10 @@ import {
   Ago,
   AnswerControl,
   Back,
+  Icon,
   Chip,
   DoneState,
+  Meta,
   Row,
   VoteCell,
   VoteList,
@@ -24,10 +26,13 @@ import {
   canRate,
   label,
   nextIncoming,
+  ownAnswer,
   type AnswerKind,
 } from '@/model/view';
 
 type RoleKind = Exclude<AnswerKind, 'question'>;
+
+const HINT = 'Tap again to raise confidence. Hold for a stronger answer.';
 
 const NOT_ALLOWED: Record<RoleKind, [string, string]> = {
   player: ['Rate as player', 'Only trainers can rate players in.'],
@@ -38,7 +43,13 @@ const NOT_ALLOWED: Record<RoleKind, [string, string]> = {
 /** Answer a request: the three operator questions, or one role question. */
 export default function Answer() {
   const params = useParams();
-  const { api } = useApp();
+  const app = useApp();
+  const { api, href } = app;
+  const navigate = useNavigate();
+  /** True once this person's answer for the role is recorded and out of its undo window. */
+  const roleDone = (kind: RoleKind) =>
+    !!ownAnswer(api, api.state.persona, kind, params.subject!, 0) &&
+    !app.pendingAnswers[answerKey(api.state.persona, kind, params.subject!, 0)];
   const role = () =>
     (['player', 'trainer', 'manager'] as const).find((x) => x === params.role);
   return (
@@ -61,16 +72,23 @@ export default function Answer() {
             {kind === 'player' ? 'a player' : kind}
           </h1>
           <section class="a-card flex flex-col gap-2" data-variant="default">
-            <Show when={kind === 'player'}>
-              <span class="font-medium">
-                {label(api, params.subject!)} · Wants to be a player
-              </span>
-            </Show>
             <p class="a-text">
               Should {label(api, params.subject!)} be a {kind}?
             </p>
+            <p class="a-text" data-variant="muted">
+              {HINT}
+            </p>
             <AnswerControl kind={kind} subject={params.subject!} />
           </section>
+          <div aria-live="polite">
+            <Show when={roleDone(kind)}>
+              <DoneState
+                title="Answered"
+                next="Back to Requests"
+                onNext={() => navigate(href('/requests'))}
+              />
+            </Show>
+          </div>
         </Show>
       )}
     </Show>
@@ -109,16 +127,17 @@ function Questions(props: { k: string }) {
         Answer {label(api, props.k)}
       </h1>
       <p class="flex flex-wrap items-center gap-1">
-        <Chip status={deriveStatus(api, props.k)} /> ·{' '}
+        <Chip status={deriveStatus(api, props.k)} />
         <Chip
           status={subject() ? `Unique · L${subject()}` : 'Not verified unique'}
         />
       </p>
       <p class="a-text" data-variant="muted">
-        Tap again to raise confidence. Hold for a stronger answer.
+        {HINT}
       </p>
       <details>
-        <summary class="cursor-pointer">
+        <summary class="vouch-section-title">
+          <Icon name="chevron-right" class="vouch-caret" />
           {count(profile().nodes.length, 'node', 'nodes')} · shares control with{' '}
           {profile().controlRelationships.length
             ? count(
@@ -129,23 +148,24 @@ function Questions(props: { k: string }) {
             : 'no one'}
         </summary>
         <div class="flex flex-col gap-1 pt-2">
-          <h3 class="a-head" data-level="6">
+          <h3 class="a-head" data-level="5">
             Nodes I run
           </h3>
-          <For each={profile().nodes} fallback={<p>None</p>}>
-            {(node, i) => <Row title={`Node ${i() + 1}`} sub={node.location} />}
-          </For>
-          <h3 class="a-head" data-level="6">
+          <div class="vouch-list">
+            <For each={profile().nodes} fallback={<p>None</p>}>
+              {(node, i) => (
+                <Row title={`Node ${i() + 1}`} sub={node.location} />
+              )}
+            </For>
+          </div>
+          <h3 class="a-head" data-level="5">
             Operators I share control with
           </h3>
-          <For each={profile().controlRelationships} fallback={<p>None</p>}>
-            {(id) => (
-              <Row
-                title={label(api, id)}
-                sub="Shares control with this operator"
-              />
-            )}
-          </For>
+          <div class="vouch-list">
+            <For each={profile().controlRelationships} fallback={<p>None</p>}>
+              {(id) => <Row title={label(api, id)} />}
+            </For>
+          </div>
         </div>
       </details>
       <For each={QUESTIONS}>
@@ -177,7 +197,10 @@ function Questions(props: { k: string }) {
               </Show>
               <p class="a-text">{SHORT_QUESTION_TEXT[q]}</p>
               <details>
-                <summary class="cursor-pointer text-sm">How to decide</summary>
+                <summary class="vouch-section-title text-sm">
+                  <Icon name="chevron-right" class="vouch-caret" />
+                  How to decide
+                </summary>
                 <p class="a-text" data-variant="small">
                   {QUESTION_TEXT[q]}
                 </p>
@@ -200,7 +223,7 @@ function Questions(props: { k: string }) {
       <div aria-live="polite">
         <Show when={complete()}>
           <DoneState
-            title={`✓ All ${Q.length} answered`}
+            title={`All ${Q.length} answered`}
             next={next() ? 'Next request →' : 'Back to Requests'}
             onNext={() => {
               const row = next();
@@ -232,7 +255,7 @@ export function PastAnswer() {
       <h1 class="a-head" data-level="2">
         Earlier answers · {label(api, params.subject!)}
       </h1>
-      <section class="a-card flex flex-col gap-2" data-variant="default">
+      <section class="a-card vouch-list" data-variant="default">
         <For each={row()?.answers ?? []}>
           {(a) => (
             <Row
@@ -242,15 +265,20 @@ export function PastAnswer() {
                   : a.role[0].toUpperCase() + a.role.slice(1)
               }
               tail={
-                <span data-state={a.yes ? 'good' : 'bad'}>
-                  {a.yes ? 'Yes' : 'No'} · confidence {a.conf}
-                </span>
+                <Meta>
+                  <b data-state={a.yes ? 'good' : 'bad'}>
+                    {a.yes ? 'Yes' : 'No'}
+                  </b>
+                  <span>confidence {a.conf}</span>
+                </Meta>
               }
               sub={
-                <>
-                  {a.edited ? 'Edited · ' : ''}
+                <Meta>
                   <Ago time={a.time} />
-                </>
+                  <Show when={a.edited}>
+                    <span>Edited</span>
+                  </Show>
+                </Meta>
               }
             />
           )}

@@ -1,6 +1,13 @@
-import { A, useNavigate, type RouteSectionProps } from '@solidjs/router';
+import {
+  A,
+  useLocation,
+  useNavigate,
+  type RouteSectionProps,
+} from '@solidjs/router';
 import { For, Show, createEffect, createSignal } from 'solid-js';
 import { useApp } from '@/app';
+import { Icon } from '@/components';
+import { isLivePath } from '@/live/config';
 import { deriveRequestQueue } from '@/model/derive';
 import { PERSONAS, label, personaLabel } from '@/model/view';
 
@@ -9,6 +16,13 @@ export default function Shell(props: RouteSectionProps) {
   const app = useApp();
   const { api, sync } = app;
   const navigate = useNavigate();
+  // The live routes send real answers to the node, so on them the header says
+  // Live, not Practice, and hides the button that picks a practice person.
+  const location = useLocation();
+  const live = () => isLivePath(location.pathname, import.meta.env.BASE_URL);
+  const atHome = () =>
+    location.pathname.replace(/\/$/, '') ===
+    import.meta.env.BASE_URL.replace(/\/$/, '');
   const persona = () => api.state.persona;
   const waiting = () =>
     persona() === 'newcomer'
@@ -24,12 +38,42 @@ export default function Shell(props: RouteSectionProps) {
 
   const created = () => Object.keys(api.state.identities);
   const inUse = (id: string) =>
-    sync?.here().some((x) => x.browserId !== sync.browserId && x.persona === id)
-      ? ' · in use'
-      : '';
+    !!sync
+      ?.here()
+      .some((x) => x.browserId !== sync.browserId && x.persona === id);
+  const here = () =>
+    sync ? new Set(sync.here().map((x) => x.browserId)).size : 0;
+  const name = () =>
+    persona() === 'newcomer' ? 'Pick a person' : label(api, persona());
+  /** One person in the drawer's list; picking it closes the drawer. */
+  const personRow = (id: string, text: string) => (
+    <button
+      type="button"
+      class="vouch-row w-full text-left"
+      data-tap
+      aria-pressed={persona() === id}
+      onClick={() => choose(id)}
+    >
+      <span class="a-avatar" data-size="sm" aria-hidden="true">
+        {text.slice(0, 1).toUpperCase()}
+      </span>
+      <span class="min-w-0 flex-1 truncate">{text}</span>
+      <Show when={inUse(id)}>
+        <span class="a-badge" data-size="sm" data-variant="secondary">
+          in use
+        </span>
+      </Show>
+      <Show when={persona() === id}>
+        <Icon name="check" class="text-primary" />
+      </Show>
+    </button>
+  );
+  // Tapping the person already chosen only closes the drawer, so the page
+  // stays where it was.
   const choose = (id: string) => {
-    app.setPersona(id);
     app.setPracticeOpen(false);
+    if (id === persona()) return;
+    app.setPersona(id);
     navigate(app.href('/'));
   };
 
@@ -47,22 +91,45 @@ export default function Shell(props: RouteSectionProps) {
   };
 
   return (
-    <div class="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <header class="flex items-center justify-between gap-2">
-        <span class="a-head" data-level="4">
-          Vouch
+    // At Tailwind's lg width (1024px) and up, the Home and Requests tabs move
+    // into a left sidebar beside the page; below that they are a bar above it.
+    <div class="mx-auto flex max-w-md flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-8 lg:p-8">
+      <header class="flex items-center justify-between gap-2 lg:col-span-2">
+        <span class="flex items-center gap-2">
+          <span class="a-head" data-level="4">
+            Vouch
+          </span>
+          <span class="a-badge" data-size="xs" data-variant="secondary">
+            {live() ? 'Live' : 'Practice'}
+          </span>
         </span>
-        <button
-          type="button"
-          class="a-button"
-          data-variant="outline"
-          data-size="sm"
-          aria-expanded={app.practiceOpen()}
-          aria-controls="practice-drawer"
-          onClick={() => app.setPracticeOpen(true)}
-        >
-          Practice
-        </button>
+        <Show when={!live()}>
+          <button
+            type="button"
+            class="a-button min-w-0"
+            data-variant="outline"
+            data-size="sm"
+            aria-expanded={app.practiceOpen()}
+            aria-controls="practice-drawer"
+            aria-label={`Practice: ${name()}${sync ? `, room ${app.room}, ${here()} here` : ''}`}
+            onClick={() => app.setPracticeOpen(true)}
+          >
+            <Show
+              when={persona() !== 'newcomer'}
+              fallback={<Icon name="user" />}
+            >
+              <span class="a-avatar" data-size="sm" aria-hidden="true">
+                {name().slice(0, 1).toUpperCase()}
+              </span>
+            </Show>
+            <span class="truncate">{name()}</span>
+            <Show when={sync}>
+              <span class="a-badge" data-size="xs" data-variant="secondary">
+                <Icon name="users" /> {here()}
+              </span>
+            </Show>
+          </button>
+        </Show>
       </header>
       <dialog
         ref={setDrawer}
@@ -92,55 +159,34 @@ export default function Shell(props: RouteSectionProps) {
         <Show when={sync}>
           {(room) => (
             <p class="a-text" data-variant="small" role="status">
-              Room · {app.room} ·{' '}
-              {
-                new Set(
-                  room()
-                    .here()
-                    .map((x) => x.browserId),
-                ).size
-              }{' '}
-              here
+              Room {app.room} · {here()} here
               {room().status() ? ` · ${room().status()}` : ''}
             </p>
           )}
         </Show>
-        <p class="a-text" data-variant="small">
-          {persona() === 'newcomer'
-            ? "You haven't picked anyone yet."
-            : `You're ${label(api, persona())}`}
-        </p>
-        <label class="a-field">
-          Person
-          <select
-            class="a-input"
-            onChange={(e) => choose(e.currentTarget.value)}
-          >
-            <option value="newcomer" selected={persona() === 'newcomer'}>
-              Newcomer — not signed in
-            </option>
+        <section class="flex flex-col gap-1" aria-labelledby="person-title">
+          <h3 id="person-title" class="a-head" data-level="5">
+            Person
+          </h3>
+          <div class="vouch-list">
+            {personRow('newcomer', 'Newcomer — not signed in')}
             <For each={PERSONAS}>
-              {(id) => (
-                <option value={id} selected={persona() === id}>
-                  {personaLabel(api, id)}
-                  {inUse(id)}
-                </option>
-              )}
+              {(id) => personRow(id, personaLabel(api, id))}
             </For>
-            <Show when={created().length}>
-              <optgroup label="New on this call">
-                <For each={created()}>
-                  {(id) => (
-                    <option value={id} selected={persona() === id}>
-                      {personaLabel(api, id)}
-                      {inUse(id)}
-                    </option>
-                  )}
-                </For>
-              </optgroup>
-            </Show>
-          </select>
-        </label>
+          </div>
+        </section>
+        <Show when={created().length}>
+          <section class="flex flex-col gap-1" aria-labelledby="created-title">
+            <h3 id="created-title" class="a-head" data-level="5">
+              New on this call
+            </h3>
+            <div class="vouch-list">
+              <For each={created()}>
+                {(id) => personRow(id, personaLabel(api, id))}
+              </For>
+            </div>
+          </section>
+        </Show>
         <Show
           when={sync}
           fallback={
@@ -183,12 +229,30 @@ export default function Shell(props: RouteSectionProps) {
           </form>
         </Show>
       </dialog>
-      <nav class="a-tabs" aria-label="App pages">
-        <A class="a-tab" href={app.href('/')} end>
+      <nav
+        class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none"
+        aria-label="App pages"
+      >
+        {/* Home is a plain <a>, not <A end>, and atHome() sets aria-current,
+            true at both /vouch and /vouch/. <A end> resolves its link to
+            /vouch but keeps the slash on the address, so at /vouch/ the two
+            never match and Home is never marked current. The router still
+            catches clicks on a plain <a> and navigates without a page load. */}
+        <a
+          class="a-tab lg:flex-none lg:justify-start"
+          href={app.href(import.meta.env.BASE_URL)}
+          aria-current={atHome() ? 'page' : undefined}
+        >
+          <Icon name="house" />
           Home
-        </A>
+        </a>
         <Show when={persona() !== 'newcomer'}>
-          <A class="a-tab" href={app.href('/requests')}>
+          <A
+            class="a-tab lg:flex-none lg:justify-start"
+            href={app.href('/requests')}
+            aria-label={`Requests, ${waiting()} waiting`}
+          >
+            <Icon name="inbox" />
             Requests
             <Show when={waiting()}>
               <span class="a-badge" data-size="xs" aria-hidden="true">
@@ -198,7 +262,7 @@ export default function Shell(props: RouteSectionProps) {
           </A>
         </Show>
       </nav>
-      <main class="flex flex-col gap-4">{props.children}</main>
+      <main class="flex min-w-0 flex-col gap-4">{props.children}</main>
     </div>
   );
 }

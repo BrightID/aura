@@ -1,20 +1,20 @@
-import { For, Show, type JSX } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { useApp } from '@/app';
 import {
   Ago,
-  AnswerControl,
   Chip,
+  Icon,
+  Meta,
   RoleWord,
   Row,
+  Section,
   VoteCell,
 } from '@/components';
 import { deriveHistory, deriveRequestQueue, votes } from '@/model/derive';
 import { QUESTIONS } from '@/model/questions';
 import {
-  ago,
   answerMark,
   answerPath,
-  canRate,
   historyRole,
   label,
   ownAnswer,
@@ -23,17 +23,14 @@ import {
   type SentKind,
 } from '@/model/view';
 
-const Group = (props: {
-  title: string;
-  count: number;
-  children: JSX.Element;
-}) => (
-  <details open class="flex flex-col gap-2">
-    <summary class="a-head cursor-pointer" data-level="5">
-      {props.title} · {props.count}
-    </summary>
-    <div class="flex flex-col gap-3 pt-2">{props.children}</div>
-  </details>
+/** The heading of one part of the Requests page (To answer or Sent), with its count. */
+const Part = (props: { title: string; count: number }) => (
+  <h2 class="vouch-section-title a-head" data-level="4">
+    {props.title}
+    <span class="a-badge" data-variant="secondary" data-size="sm">
+      {props.count}
+    </span>
+  </h2>
 );
 
 export default function Requests() {
@@ -82,155 +79,219 @@ function Queue(props: { p: string }) {
         a.role === kind,
     );
 
-  // The Player and Trainer loops key rows by sender id, not by row object:
-  // deriveRequestQueue builds new objects on every state change, and a rebuilt
-  // row would drop a Yes or No that is being held down.
+  const empty = () =>
+    !waitingOnYou() &&
+    !queue().later.length &&
+    !queue().ignored.length &&
+    !sent().open.length &&
+    !answeredCount();
+
+  // Each row links to its own answer page; no row has Yes or No buttons here.
+  // At Tailwind's lg width (1024px) and up, To answer is the left column and
+  // Sent and Done the right one; below that they stack.
   return (
-    <>
-      <section class="flex flex-col gap-1">
-        <h2 class="a-head" data-level="4">
-          Waiting on you · {waitingOnYou()}
-        </h2>
-        <Show when={!waitingOnYou()}>
-          <p class="a-text" data-variant="muted">
-            Nothing waiting on you.
-          </p>
-        </Show>
-      </section>
-      <Show when={queue().player.length}>
-        <Group title="Player asks" count={queue().player.length}>
-          <For each={queue().player.map((x) => x.from)}>
-            {(from) => (
-              <div class="flex flex-col gap-2">
-                <Row
-                  title={label(api, from)}
-                  sub={
-                    <>
-                      Wants to be a <RoleWord role="player">player</RoleWord> ·
-                      1 question ·{' '}
-                      <Ago
-                        time={queue().player.find((x) => x.from === from)?.time}
-                      />
-                    </>
-                  }
-                />
-                <Show
-                  when={canRate(api, props.p, 'player')}
-                  fallback={
-                    <p class="a-text" data-variant="muted">
-                      Only trainers can rate players in.
-                    </p>
-                  }
-                >
-                  <p class="a-text">Should this person be a player?</p>
-                  <AnswerControl kind="player" subject={from} />
-                </Show>
-              </div>
-            )}
-          </For>
-        </Group>
-      </Show>
-      <Show when={queue().trainer.length}>
-        <Group title="Trainer asks" count={queue().trainer.length}>
-          <For
-            each={[...queue().trainer]
-              .sort((a, b) => b.time.localeCompare(a.time))
-              .map((x) => x.from)}
-          >
-            {(from) => (
-              <div class="flex flex-col gap-2">
-                <Row
-                  title={label(api, from)}
-                  tail={
-                    ownAnswer(api, props.p, 'trainer', from, 0) && (
-                      <Chip status="Answered" />
-                    )
-                  }
-                  sub={
-                    <>
-                      Wants to be a <RoleWord role="trainer">trainer</RoleWord>{' '}
-                      ·{' '}
-                      <Ago
-                        time={
-                          queue().trainer.find((x) => x.from === from)?.time
+    <Show
+      when={!empty()}
+      fallback={
+        <p class="a-text flex items-center gap-2" data-variant="muted">
+          <Icon name="inbox" />
+          Nothing here yet. Requests you get and send will show up here.
+        </p>
+      }
+    >
+      <div class="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div class="flex min-w-0 flex-col gap-4">
+          <Part title="To answer" count={waitingOnYou()} />
+          <Show when={!waitingOnYou()}>
+            <p class="a-text flex items-center gap-2" data-variant="muted">
+              <Icon name="inbox" />
+              Nothing waiting on you.
+            </p>
+          </Show>
+          <Show when={queue().player.length}>
+            <Section title="Player asks" count={queue().player.length}>
+              <For each={queue().player}>
+                {(x) => (
+                  <Row
+                    href={href(answerPath(x))}
+                    title={label(api, x.from)}
+                    tail={
+                      ownAnswer(api, props.p, 'player', x.from, 0) && (
+                        <Chip status="Answered" />
+                      )
+                    }
+                    sub={
+                      <Meta>
+                        <span>
+                          Wants to be a{' '}
+                          <RoleWord role="player">player</RoleWord>
+                        </span>
+                        <Ago time={x.time} />
+                      </Meta>
+                    }
+                  />
+                )}
+              </For>
+            </Section>
+          </Show>
+          <Show when={queue().trainer.length}>
+            <Section title="Trainer asks" count={queue().trainer.length}>
+              <For
+                each={[...queue().trainer].sort((a, b) =>
+                  b.time.localeCompare(a.time),
+                )}
+              >
+                {(x) => (
+                  <Row
+                    href={href(answerPath(x))}
+                    title={label(api, x.from)}
+                    tail={
+                      ownAnswer(api, props.p, 'trainer', x.from, 0) && (
+                        <Chip status="Answered" />
+                      )
+                    }
+                    sub={
+                      <Meta>
+                        <span>
+                          Wants to be a{' '}
+                          <RoleWord role="trainer">trainer</RoleWord>
+                        </span>
+                        <Ago time={x.time} />
+                      </Meta>
+                    }
+                  />
+                )}
+              </For>
+            </Section>
+          </Show>
+          <Show when={managers().length}>
+            <Section title="Manager asks" count={managers().length}>
+              <For each={managers()}>
+                {(x) => (
+                  <Row
+                    href={href(answerPath(x))}
+                    title={label(api, x.from)}
+                    tail={<Chip status={x.status} />}
+                    sub={
+                      <Meta>
+                        <span>
+                          Wants to be a{' '}
+                          <RoleWord role="manager">manager</RoleWord>
+                        </span>
+                        <Ago time={x.time} />
+                      </Meta>
+                    }
+                  />
+                )}
+              </For>
+            </Section>
+          </Show>
+          <Show when={operators().length}>
+            <Section title="Node operator questions" count={operators().length}>
+              <For each={operators()}>
+                {(x) => {
+                  const subject = () =>
+                    api.getVerifications(x.from).categories.subject?.level;
+                  return (
+                    <Row
+                      href={href(answerPath(x))}
+                      title={
+                        <>
+                          {label(api, x.from)}{' '}
+                          <span class="text-sm font-normal text-muted-foreground">
+                            <Ago time={x.time} />
+                          </span>
+                        </>
+                      }
+                      tail={<Chip status={x.status} />}
+                      sub={
+                        <span class="flex flex-wrap items-center gap-2">
+                          <span
+                            class="inline-flex gap-1"
+                            aria-label="Answers for keyholder, self-custody and disclosure"
+                          >
+                            <For each={QUESTIONS}>
+                              {(q) => (
+                                <VoteCell votes={votes(api, x.from, q)} />
+                              )}
+                            </For>
+                          </span>
+                          <Chip
+                            status={
+                              subject()
+                                ? `Unique · L${subject()}`
+                                : 'Not verified unique'
+                            }
+                          />
+                        </span>
+                      }
+                    />
+                  );
+                }}
+              </For>
+            </Section>
+          </Show>
+          <Show when={queue().later.length}>
+            <Section
+              title="Later"
+              count={queue().later.length}
+              collapsible
+              open={false}
+            >
+              <For each={queue().later}>
+                {(x) => (
+                  <Row
+                    href={href(answerPath(x))}
+                    title={label(api, x.from)}
+                    sub={
+                      <Meta>
+                        <span>{deferredWhat(x.type)}</span>
+                        <Ago time={x.time} />
+                      </Meta>
+                    }
+                  />
+                )}
+              </For>
+            </Section>
+          </Show>
+          <Show when={queue().ignored.length}>
+            <Section
+              title="Ignored"
+              count={queue().ignored.length}
+              collapsible
+              open={false}
+            >
+              <For each={queue().ignored}>
+                {(x) => (
+                  <Row
+                    title={label(api, x.from)}
+                    tail={
+                      <button
+                        type="button"
+                        class="a-button"
+                        data-variant="ghost"
+                        data-size="sm"
+                        onClick={() =>
+                          api.requests.restore({ from: x.from, to: props.p })
                         }
-                      />
-                    </>
-                  }
-                />
-                <p class="a-text">Should this person be a trainer?</p>
-                <AnswerControl kind="trainer" subject={from} />
-              </div>
-            )}
-          </For>
-        </Group>
-      </Show>
-      <Show when={managers().length}>
-        <Group title="Manager asks" count={managers().length}>
-          <For each={managers()}>
-            {(x) => (
-              <Row
-                href={href(answerPath(x))}
-                title={label(api, x.from)}
-                tail={<Chip status={x.status} />}
-                sub={
-                  <>
-                    Wants to be a <RoleWord role="manager">manager</RoleWord> ·{' '}
-                    <Ago time={x.time} />
-                  </>
-                }
-              />
-            )}
-          </For>
-        </Group>
-      </Show>
-      <Show when={operators().length}>
-        <Group title="Node operator questions" count={operators().length}>
-          <For each={operators()}>
-            {(x) => {
-              const subject = () =>
-                api.getVerifications(x.from).categories.subject?.level;
-              return (
-                <Row
-                  href={href(answerPath(x))}
-                  title={label(api, x.from)}
-                  tail={
-                    <>
-                      <Chip status={x.status} />
-                      <span aria-hidden="true">›</span>
-                    </>
-                  }
-                  sub={
-                    <span class="flex flex-wrap items-center gap-1">
-                      Asked you · 3 questions · <Ago time={x.time} />
-                      <span
-                        class="inline-flex gap-1"
-                        aria-label="Answers for keyholder, self-custody and disclosure"
                       >
-                        <For each={QUESTIONS}>
-                          {(q) => <VoteCell votes={votes(api, x.from, q)} />}
-                        </For>
-                      </span>
-                      <Chip
-                        status={
-                          subject()
-                            ? `Unique · L${subject()}`
-                            : 'Not verified unique'
-                        }
-                      />
-                    </span>
-                  }
-                />
-              );
-            }}
-          </For>
-        </Group>
-      </Show>
-      <section class="flex flex-col gap-2">
-        <h2 class="a-head" data-level="4">
-          Waiting on others · {sent().open.length}
-        </h2>
-        <div class="a-card flex flex-col gap-2" data-variant="default">
+                        Un-ignore
+                      </button>
+                    }
+                    sub={
+                      <Meta>
+                        <span>{deferredWhat(x.type)}</span>
+                        <Ago time={x.time} />
+                      </Meta>
+                    }
+                  />
+                )}
+              </For>
+            </Section>
+          </Show>
+        </div>
+        <div class="flex min-w-0 flex-col gap-4">
+          <Part title="Sent" count={sent().open.length} />
           <For
             each={sentKinds()}
             fallback={
@@ -241,10 +302,12 @@ function Queue(props: { p: string }) {
           >
             {(kind) => {
               const asks = () => sent().open.filter((x) => x.request === kind);
-              const title = `${sentKindName(kind)} ask`;
               return (
-                <Group title={title} count={asks().length}>
-                  <p class="a-text" data-variant="muted">
+                <Section
+                  title={`${sentKindName(kind)} ask`}
+                  count={asks().length}
+                >
+                  <p class="a-text py-2" data-variant="muted">
                     {asks().filter((x) => x.answered === 'Yes').length} of{' '}
                     {asks().length} Yes
                   </p>
@@ -254,146 +317,110 @@ function Queue(props: { p: string }) {
                         title={askee(x.to)}
                         tail={<Chip status={x.answered} />}
                         sub={
-                          <>
-                            {title} · <Ago time={x.time} />
-                            {kind === 'trainer' || kind === 'manager'
-                              ? ` · ${label(api, x.to)} · ${x.answered}${x.answered === 'Waiting' ? '' : ` · ${roleAnswer(kind, x.to)?.conf || x.conf || 1}`}`
-                              : ''}
-                          </>
+                          <Meta>
+                            <Ago time={x.time} />
+                            <Show
+                              when={
+                                (kind === 'trainer' || kind === 'manager') &&
+                                x.answered !== 'Waiting'
+                              }
+                            >
+                              <span>
+                                confidence{' '}
+                                {roleAnswer(kind, x.to)?.conf || x.conf || 1}
+                              </span>
+                            </Show>
+                          </Meta>
                         }
                       />
                     )}
                   </For>
-                </Group>
+                </Section>
               );
             }}
           </For>
-        </div>
-      </section>
-      <details>
-        <summary class="a-head cursor-pointer" data-level="5">
-          Answered · {answeredCount()}
-        </summary>
-        <div class="a-card mt-2 flex flex-col gap-2" data-variant="default">
-          <Show
-            when={answeredCount()}
-            fallback={
-              <p class="a-text" data-variant="muted">
-                No earlier answers.
-              </p>
-            }
-          >
-            <For each={history()}>
-              {(row) => {
-                const role = historyRole(row);
-                return (
+
+          <Section title="Done" count={answeredCount()} level={4} collapsible>
+            <Show
+              when={answeredCount()}
+              fallback={
+                <p class="a-text py-2" data-variant="muted">
+                  No earlier answers.
+                </p>
+              }
+            >
+              <For each={history()}>
+                {(row) => {
+                  const role = historyRole(row);
+                  return (
+                    <Row
+                      href={href(
+                        `/past/${encodeURIComponent(row.subject)}${role ? '/' + role : ''}`,
+                      )}
+                      title={label(api, row.subject)}
+                      sub={
+                        <Meta>
+                          <For
+                            each={[...row.answers].sort(
+                              (a, b) => a.question - b.question,
+                            )}
+                          >
+                            {(a) => (
+                              <span>
+                                {answerMark(a)}{' '}
+                                <b data-state={a.yes ? 'good' : 'bad'}>
+                                  {a.yes ? 'Yes' : 'No'}
+                                </b>
+                              </span>
+                            )}
+                          </For>
+                          <Show when={row.player}>
+                            <span>
+                              Rated in <b data-state="good">Yes</b>
+                            </span>
+                          </Show>
+                          <Ago time={row.time} />
+                        </Meta>
+                      }
+                    />
+                  );
+                }}
+              </For>
+              <For each={sent().finishedRoleAsks}>
+                {(role) => (
                   <Row
-                    href={href(
-                      `/past/${encodeURIComponent(row.subject)}${role ? '/' + role : ''}`,
-                    )}
-                    title={label(api, row.subject)}
-                    tail={<span aria-hidden="true">›</span>}
+                    title={`${role === 'trainer' ? 'Trainer' : 'Manager'} ask`}
+                    tail={<Chip status="Done" />}
+                    sub={`You're a ${role}`}
+                  />
+                )}
+              </For>
+              <For each={sent().finished}>
+                {(x) => (
+                  <Row
+                    title={askee(x.to)}
+                    tail={<Chip status="Answered" />}
                     sub={
-                      <>
-                        {[...row.answers]
-                          .sort((a, b) => a.question - b.question)
-                          .map(
-                            (a) =>
-                              `${answerMark(a)} · ${a.yes ? 'Yes' : 'No'} · confidence ${a.conf || 1}`,
-                          )
-                          .concat(
-                            row.player
-                              ? [
-                                  `Rate in ✓ · confidence ${(row.player as { conf?: number }).conf || 1}`,
-                                ]
-                              : [],
-                          )
-                          .join(' · ')}{' '}
-                        · <Ago time={row.time} />
-                      </>
+                      <Meta>
+                        <span>{sentKindName(x.request)} ask</span>
+                        <Ago time={x.time} />
+                      </Meta>
                     }
                   />
-                );
-              }}
-            </For>
-            <For each={sent().finishedRoleAsks}>
-              {(role) => (
-                <Row
-                  title={`${role === 'trainer' ? 'Trainer' : 'Manager'} ask`}
-                  tail={<Chip status="Done" />}
-                  sub={`Done · you're a ${role}`}
-                />
-              )}
-            </For>
-            <For each={sent().finished}>
-              {(x) => (
-                <Row
-                  title={askee(x.to)}
-                  tail={<Chip status="Answered" />}
-                  sub={
-                    <>
-                      {sentKindName(x.request)} ask · <Ago time={x.time} />
-                    </>
-                  }
-                />
-              )}
-            </For>
-          </Show>
+                )}
+              </For>
+            </Show>
+          </Section>
+          <p class="a-text" data-variant="muted">
+            {queue().active.length
+              ? queue().incoming.some((x) => x.status === 'Seated')
+                ? 'Seated: can hold threshold-council tickets.'
+                : 'Answer when you’re ready.'
+              : 'You’re done here.'}
+          </p>
         </div>
-      </details>
-      <Show when={queue().later.length}>
-        <section class="flex flex-col gap-2">
-          <h2 class="a-head" data-level="4">
-            Later
-          </h2>
-          <For each={queue().later}>
-            {(x) => (
-              <Row
-                href={href(answerPath(x))}
-                title={label(api, x.from)}
-                tail={<span aria-hidden="true">›</span>}
-                sub={`${deferredWhat(x.type)} · ${ago(x.time)}`}
-              />
-            )}
-          </For>
-        </section>
-      </Show>
-      <Show when={queue().ignored.length}>
-        <details>
-          <summary class="cursor-pointer">
-            Ignored ({queue().ignored.length})
-          </summary>
-          <For each={queue().ignored}>
-            {(x) => (
-              <Row
-                title={label(api, x.from)}
-                tail={
-                  <button
-                    type="button"
-                    class="a-button"
-                    data-variant="ghost"
-                    data-size="sm"
-                    onClick={() =>
-                      api.requests.restore({ from: x.from, to: props.p })
-                    }
-                  >
-                    Un-ignore
-                  </button>
-                }
-                sub={`${deferredWhat(x.type)} · ${ago(x.time)}`}
-              />
-            )}
-          </For>
-        </details>
-      </Show>
-      <p class="a-text" data-variant="muted">
-        {queue().active.length
-          ? queue().incoming.some((x) => x.status === 'Seated')
-            ? 'Seated: can hold threshold-council tickets.'
-            : 'Answer when you’re ready.'
-          : 'You’re done here.'}
-      </p>
-    </>
+      </div>
+    </Show>
   );
 }
 
