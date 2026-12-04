@@ -88,8 +88,10 @@ export default function Shell(props: RouteSectionProps) {
   };
 
   return (
-    <div class="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <header class="flex items-center justify-between gap-2">
+    // At Tailwind's lg width (1024px) and up, the Home and Requests tabs move
+    // into a left sidebar beside the page; below that they are a bar above it.
+    <div class="mx-auto flex max-w-md flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-8 lg:p-8">
+      <header class="flex items-center justify-between gap-2 lg:col-span-2">
         <span class="flex items-center gap-2">
           <span class="a-head" data-level="4">
             Vouch
@@ -224,14 +226,17 @@ export default function Shell(props: RouteSectionProps) {
           </form>
         </Show>
       </dialog>
-      <nav class="a-tabs" aria-label="App pages">
-        <A class="a-tab" href={app.href('/')} end>
+      <nav
+        class="a-tabs lg:sticky lg:top-8 lg:flex-col lg:self-start"
+        aria-label="App pages"
+      >
+        <A class="a-tab lg:flex-none lg:justify-start" href={app.href('/')} end>
           <Icon name="house" />
           Home
         </A>
         <Show when={persona() !== 'newcomer'}>
           <A
-            class="a-tab"
+            class="a-tab lg:flex-none lg:justify-start"
             href={app.href('/requests')}
             aria-label={`Requests, ${waiting()} waiting`}
           >
@@ -245,7 +250,7 @@ export default function Shell(props: RouteSectionProps) {
           </A>
         </Show>
       </nav>
-      <main class="flex flex-col gap-4">{props.children}</main>
+      <main class="flex min-w-0 flex-col gap-4">{props.children}</main>
     </div>
   );
 }
