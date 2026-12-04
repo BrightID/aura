@@ -5,7 +5,8 @@ import GlobalSearch from '@/components/search/global-search';
 import NotificationBell from '@/components/shared/notification-bell';
 import { useLevelupProgress } from '@/hooks/use-levelup-progress';
 import { useViewMode } from '@/hooks/use-view-mode';
-import { roleColor, roleIcon } from '@/shared/lib/role-style';
+import { roleColor } from '@/shared/lib/role-style';
+import { roleIcon } from '@aura/domain/labels';
 import {
   viewModeToSlug,
   viewModeToString,
@@ -13,7 +14,7 @@ import {
 } from '@aura/domain/view-mode';
 import { PreferredView } from '@aura/domain/types/dashboard';
 import { EvaluationCategory } from '@aura/domain/types/evaluations';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /** Views in the switcher, paired with the category that gates each one. */
 const VIEWS: { view: PreferredView; gate: EvaluationCategory | null }[] = [

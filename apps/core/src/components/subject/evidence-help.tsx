@@ -1,4 +1,4 @@
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 import Dialog from '@/components/ui/dialog';
 /** "Evidence" section heading with its explainer dialog. */
 export default function EvidenceHelp() {

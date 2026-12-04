@@ -5,7 +5,7 @@ import { useSubjectVerifications } from '@/hooks/use-subject-verifications';
 import { useViewMode } from '@/hooks/use-view-mode';
 import { compactFormat } from '@/shared/lib/number';
 import { EvaluationCategory } from '@aura/domain/types/evaluations';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /** Level-up progress toward the evaluator role. Hidden once unlocked. */
 export default function ProfileInfoPerformance(props: { subjectId: string }) {

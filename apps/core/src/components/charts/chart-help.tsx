@@ -5,7 +5,7 @@ import {
   userRatingColorMap,
   valueColorMap,
 } from '@/components/charts/colors';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /** Info dialog explaining the impact chart's bar colors. */
 export default function ChartHelp() {

@@ -1,6 +1,6 @@
 import { For } from 'solid-js';
 import { useRequireSession } from '@/hooks/use-require-session';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 // Straight port of the old page's hardcoded stats — there is no domain-stats
 // endpoint yet (same as the old app; wire real counts when one exists).

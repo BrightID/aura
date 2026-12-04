@@ -14,9 +14,10 @@ import { useSubjectName } from '@/hooks/use-backup';
 import { useMyRating } from '@/hooks/use-my-evaluations';
 import { useSubjectInboundEvaluations } from '@/hooks/use-subject-inbound-evaluations';
 import { useSubjectVerifications } from '@/hooks/use-subject-verifications';
-import { roleColor, roleIcon } from '@/shared/lib/role-style';
+import { roleColor } from '@/shared/lib/role-style';
+import { roleIcon } from '@aura/domain/labels';
 import { authStore } from '@/store/auth';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /** One role's stats panel: standing, your evaluation, impacts chart. */
 function RoleStats(props: {

@@ -1,5 +1,5 @@
 import { toast } from '@aura/ui/toast';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /**
  * Shown when a profile/connections lookup 404s: the aura node only creates a

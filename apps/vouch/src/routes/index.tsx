@@ -1,7 +1,9 @@
 import { A } from '@solidjs/router';
 import { For, Match, Show, Switch, type JSX } from 'solid-js';
+import { roleIcon } from '@aura/domain/labels';
 import { useApp } from '@/app';
-import { Ago, Card, Chip, Icon, Meta, Row } from '@/components';
+import Icon from '@aura/ui/icon-solid';
+import { Ago, Card, Chip, Meta, Row } from '@/components';
 import { deriveRequestQueue } from '@/model/derive';
 import {
   askName,
@@ -25,13 +27,8 @@ const KIND_NAMES = {
   operator: 'node operator question',
 };
 
-const ROLE_ICON = {
-  subject: 'user-check',
-  operator: 'badge-check',
-  player: 'gamepad-2',
-  trainer: 'dumbbell',
-  manager: 'briefcase',
-} as const;
+// Node operator is a vouch-only role, so its icon lives here.
+const ROLE_ICON = { ...roleIcon, operator: 'badge-check' };
 
 /** One step of the node operator setup, ticked when done. */
 const Step = (props: { done: boolean; children: JSX.Element }) => (

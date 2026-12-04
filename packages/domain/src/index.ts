@@ -3,6 +3,7 @@ export * from './crypto';
 export * from './http';
 export * from './labels';
 export * from './levels';
+export * from './levelup';
 export * from './notifications';
 export * from './operations';
 export * from './passkeys';

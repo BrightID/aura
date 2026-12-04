@@ -6,7 +6,7 @@ import {
 } from '@solidjs/router';
 import { For, Show, createEffect, createSignal } from 'solid-js';
 import { useApp } from '@/app';
-import { Icon } from '@/components';
+import Icon from '@aura/ui/icon-solid';
 import { isLivePath } from '@/live/config';
 import { deriveRequestQueue } from '@/model/derive';
 import { PERSONAS, label, personaLabel } from '@/model/view';

@@ -3,13 +3,13 @@ import { useApp } from '@/app';
 import {
   Ago,
   Chip,
-  Icon,
   Meta,
   RoleWord,
   Row,
   Section,
   VoteCell,
 } from '@/components';
+import Icon from '@aura/ui/icon-solid';
 import { deriveHistory, deriveRequestQueue, votes } from '@/model/derive';
 import { QUESTIONS } from '@/model/questions';
 import {

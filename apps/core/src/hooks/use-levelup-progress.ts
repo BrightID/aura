@@ -2,9 +2,13 @@ import { createMemo } from 'solid-js';
 import { useMyEvaluations } from '@/hooks/use-my-evaluations';
 import { useSubjectVerifications } from '@/hooks/use-subject-verifications';
 import { authStore } from '@/store/auth';
+import { categoryLabel } from '@aura/domain/labels';
+import {
+  PLAYER_RATINGS_BEFORE_TRAINING,
+  ratingsLeft,
+  unlockedBy,
+} from '@aura/domain/levelup';
 import { EvaluationCategory } from '@aura/domain/types/evaluations';
-
-const PLAYER_EVALUATION_MINIMUM_COUNT_BEFORE_TRAINING = 3;
 
 export interface LevelupProgress {
   isUnlocked: boolean;
@@ -27,11 +31,7 @@ export function useLevelupProgress(category: () => EvaluationCategory) {
   const ratingsToBeDone = createMemo(() => {
     const r = myRatings();
     if (!r) return undefined;
-    return Math.max(
-      PLAYER_EVALUATION_MINIMUM_COUNT_BEFORE_TRAINING -
-        r.filter((x) => Number(x.rating)).length,
-      0,
-    );
+    return ratingsLeft(r.filter((x) => Number(x.rating)).length);
   });
 
   return createMemo<LevelupProgress>(() => {
@@ -42,24 +42,18 @@ export function useLevelupProgress(category: () => EvaluationCategory) {
           isUnlocked: todo <= 0,
           reason: `${todo} more evaluation${todo > 1 ? 's' : ''} to unlock Level Up`,
           percent:
-            ((myRatings()?.length ?? 0) /
-              PLAYER_EVALUATION_MINIMUM_COUNT_BEFORE_TRAINING) *
-            100,
+            ((myRatings()?.length ?? 0) / PLAYER_RATINGS_BEFORE_TRAINING) * 100,
         };
       }
-      case EvaluationCategory.TRAINER: {
-        const lvl = playerEval.auraLevel();
-        return {
-          isUnlocked: !!lvl && lvl >= 2,
-          reason: 'Reach Player level 2 to unlock',
-          percent: lvl ?? 0,
-        };
-      }
+      case EvaluationCategory.TRAINER:
       case EvaluationCategory.MANAGER: {
-        const lvl = trainerEval.auraLevel();
+        const need = unlockedBy[category()]!;
+        const lvl = (
+          need.category === EvaluationCategory.PLAYER ? playerEval : trainerEval
+        ).auraLevel();
         return {
-          isUnlocked: !!lvl && lvl >= 1,
-          reason: 'Reach Trainer level 1 to unlock',
+          isUnlocked: !!lvl && lvl >= need.level,
+          reason: `Reach ${categoryLabel[need.category]} level ${need.level} to unlock`,
           percent: lvl ?? 0,
         };
       }

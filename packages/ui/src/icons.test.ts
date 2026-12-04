@@ -12,6 +12,8 @@ const SOURCES = [
   'apps/core/src',
   'apps/interface/src',
   'apps/vouch/src',
+  // Holds roleIcon, the role icons that core and vouch draw.
+  'packages/domain/src',
   'packages/widgets/src',
 ];
 

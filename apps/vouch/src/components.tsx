@@ -1,6 +1,6 @@
 import { A } from '@solidjs/router';
 import { For, Show, createSignal, onCleanup, type JSX } from 'solid-js';
-import { iconUrl } from '@aura/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 import { answerKey, useApp } from '@/app';
 import type { Vote } from '@/adapter/types';
 import { choiceKey } from '@/model/derive';
@@ -14,15 +14,6 @@ import {
 } from '@/model/view';
 
 // The small pieces the screens share.
-
-/** A Lucide icon from @aura/ui, sized by the font size. Decorative only. */
-export const Icon = (props: { name: string; class?: string }) => (
-  <span
-    class={`a-icon ${props.class ?? ''}`}
-    style={{ '--icon-url': `url('${iconUrl(props.name)}')` }}
-    aria-hidden="true"
-  />
-);
 
 export const Card = (props: { children: JSX.Element }) => (
   <section class="a-card flex flex-col gap-3" data-variant="default">

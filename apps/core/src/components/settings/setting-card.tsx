@@ -1,7 +1,7 @@
 import { A } from '@solidjs/router';
 import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /** A settings row card — either a link (href) or a button (onClick). */
 export default function SettingCard(props: {

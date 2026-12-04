@@ -5,7 +5,7 @@ import LevelScore from '@/components/shared/level-score';
 import { formatDuration } from '@/shared/lib/time';
 import type { InboundEvaluation } from '@/hooks/use-subject-inbound-evaluations';
 import { confidenceLabel } from '@aura/domain/labels';
-import Icon from '@/components/ui/icon';
+import Icon from '@aura/ui/icon-solid';
 
 /**
  * Inbound-evaluation row: evaluator (photo, name, level), signed rating chip

@@ -12,9 +12,11 @@ import {
   calculateRemainingScoreToNextLevel,
   calculateUserScorePercentage,
 } from '@aura/domain/score';
+import {
+  PLAYER_RATINGS_BEFORE_TRAINING,
+  ratingsLeft,
+} from '@aura/domain/levelup';
 import { EvaluationCategory } from '@aura/domain/types/evaluations';
-
-const PLAYER_EVALUATION_MINIMUM_COUNT_BEFORE_TRAINING = 3;
 
 type NextLevelStatus = {
   isPassed: boolean;
@@ -95,11 +97,7 @@ export default function LevelProgress(props: { subjectId: string }) {
   const ratingsToBeDone = createMemo(() => {
     const r = myRatings();
     if (!r) return undefined;
-    return Math.max(
-      PLAYER_EVALUATION_MINIMUM_COUNT_BEFORE_TRAINING -
-        r.filter((x) => Number(x.rating)).length,
-      0,
-    );
+    return ratingsLeft(r.filter((x) => Number(x.rating)).length);
   });
 
   const progressPercentage = createMemo(() => {
@@ -108,8 +106,8 @@ export default function LevelProgress(props: { subjectId: string }) {
     const todo = ratingsToBeDone();
     if (!todo) return 0;
     return Math.floor(
-      ((PLAYER_EVALUATION_MINIMUM_COUNT_BEFORE_TRAINING - todo) * 100) /
-        PLAYER_EVALUATION_MINIMUM_COUNT_BEFORE_TRAINING,
+      ((PLAYER_RATINGS_BEFORE_TRAINING - todo) * 100) /
+        PLAYER_RATINGS_BEFORE_TRAINING,
     );
   });
 

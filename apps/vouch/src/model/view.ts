@@ -1,3 +1,4 @@
+import { canEvaluate, categoryLabel } from '@aura/domain/labels';
 import type { MockAdapter } from '@/adapter/mock';
 import {
   deriveRequestQueue,
@@ -21,8 +22,6 @@ const DOMAIN = 'interfold';
 export type AnswerKind = 'question' | 'player' | 'trainer' | 'manager';
 
 export const isFounder = (k: string) => FOUNDING_TEAM.includes(k);
-
-const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export const interfoldPlayer = (api: Api, k: string) =>
   isFounder(k) ||
@@ -187,7 +186,7 @@ export const chipName = (role: RoleChip['role']) =>
     ? 'Node operator'
     : role === 'subject'
       ? 'Unique'
-      : capital(role);
+      : categoryLabel[role];
 
 /** How many rows of each kind wait in a request queue. */
 export function requestKinds(rows: QueueRow[]) {
@@ -263,15 +262,25 @@ export function partnerAnswer(api: Api, p: string, q: number) {
   return v.filter((x) => x.yes).length >= 2 ? 'Yes' : 'Not decided yet';
 }
 
-/** Whether `p` may give this kind of answer. */
+/**
+ * Whether `p` may give this kind of answer. Answering an operator question
+ * rates the operator as a subject. The rule is @aura/domain's canEvaluate,
+ * with two exceptions that only practice mode has: a founder counts as a
+ * level 1 player and trainer, and the manager level is `managerLevel`, which
+ * falls back to the `uniquenessManagers` seed table when no manager role was
+ * granted.
+ */
 export function canRate(api: Api, p: string, kind: AnswerKind) {
-  if (kind === 'question')
-    return (
-      isFounder(p) ||
-      (api.getVerifications(p).categories.player?.level ?? 0) >= 1
-    );
-  if (kind === 'player') return hasRole(api, p, 'trainer');
-  return managerLevel(api, p) >= 1;
+  const levels = api.getVerifications(p).categories;
+  const founder = isFounder(p) ? 1 : 0;
+  return canEvaluate(
+    {
+      player: Math.max(founder, levels.player?.level ?? 0),
+      trainer: Math.max(founder, levels.trainer?.level ?? 0),
+      manager: managerLevel(api, p),
+    },
+    kind === 'question' ? 'subject' : kind,
+  );
 }
 
 /** `rater`'s recorded answer of this kind about `subject`. */
@@ -322,8 +331,8 @@ export const answerPath = (row: Pick<QueueRow, 'from' | 'type'>) =>
 export function topRole(api: Api, id: string) {
   const levels = api.getVerifications(id).categories;
   if (managerLevel(api, id) >= 1) return 'Manager';
-  for (const role of ['trainer', 'player'])
-    if ((levels[role]?.level ?? 0) >= 1) return capital(role);
+  for (const role of ['trainer', 'player'] as const)
+    if ((levels[role]?.level ?? 0) >= 1) return categoryLabel[role];
   if (id === 'mira' || isOperator(api, id)) return 'Node operator';
   return 'Subject';
 }
@@ -440,7 +449,7 @@ export function sentAsks(api: Api, p: string) {
 }
 
 export const sentKindName = (kind: SentKind) =>
-  kind === 'ask' || kind === 'team' ? 'Node operator' : capital(kind);
+  kind === 'ask' || kind === 'team' ? 'Node operator' : categoryLabel[kind];
 
 /** The role an earlier answer was about, or undefined for the operator questions. */
 export const historyRole = (row: HistoryRow) =>
@@ -449,7 +458,7 @@ export const historyRole = (row: HistoryRow) =>
   );
 
 /** One earlier answer's short form, such as "Key · Yes · confidence 3". */
-export const answerMark = (a: { role?: string; question: number }) =>
+export const answerMark = (a: { role?: Role; question: number }) =>
   !a.role || a.role === 'subject'
     ? ['Key', 'Self', 'Disclosure'][a.question] || 'Answer'
-    : capital(a.role);
+    : categoryLabel[a.role];
