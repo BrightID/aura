@@ -1,9 +1,14 @@
 import { useParams } from '@solidjs/router';
 import { For, Match, Show, Switch, createSignal, onCleanup } from 'solid-js';
 import { readCoreSession } from '@aura/domain/core-session';
-import { Back } from '@/components';
+import { AnswerButton, Back, Card, Chip, ShortId } from '@/components';
 import { LIVE, isOperatorId } from '@/live/config';
-import { LiveAnswer, answerAction, answerGate } from '@/live/writer';
+import {
+  LiveAnswer,
+  answerAction,
+  answerGate,
+  answerLook,
+} from '@/live/writer';
 import { Q, QUESTIONS, QUESTION_TEXT } from '@/model/questions';
 
 const STATE_TEXT = {
@@ -13,6 +18,16 @@ const STATE_TEXT = {
   unconfirmed: 'Sent; the node has not confirmed it yet',
   applied: 'Applied by the node',
   failed: 'Not applied',
+} as const;
+
+/** The chip colour of each write state: only applied is good. */
+const STATE_CHIP = {
+  holding: 'pending',
+  submitting: 'pending',
+  submitted: 'pending',
+  unconfirmed: 'pending',
+  applied: 'good',
+  failed: 'bad',
 } as const;
 
 /** Answer the three Interfold questions about one operator on the node (not a practice persona), as the apps/core user. */
@@ -39,8 +54,8 @@ export default function LiveAnswerScreen() {
       <h1 class="a-head" data-level="2">
         Answer about an operator
       </h1>
-      <p class="a-text break-all" data-variant="small">
-        Operator · {operator()}
+      <p class="a-text flex items-center gap-2" data-variant="small">
+        Operator <ShortId id={operator()} />
       </p>
       <Switch>
         <Match
@@ -65,8 +80,12 @@ export default function LiveAnswerScreen() {
         <Match when={session()}>
           {(me) => (
             <>
-              <p class="a-text" data-variant="muted">
-                Answering as {me().brightId}, sent to {LIVE.nodeUrl}.
+              <p
+                class="a-text flex flex-wrap items-center gap-x-2"
+                data-variant="muted"
+              >
+                Answering as <ShortId id={me().brightId} /> sent to{' '}
+                {LIVE.nodeUrl}
               </p>
               {/* Keyed, so moving to another operator's link replaces the
                   Question components; each one's onCleanup disposes its answer. */}
@@ -129,48 +148,63 @@ function Question(props: {
   };
   const busy = () => answerAction(sent()) === 'none';
   return (
-    <section class="a-card flex flex-col gap-2" data-variant="default">
+    <Card>
       <span class="font-medium">{Q[props.question]}</span>
       <p class="a-text" data-variant="small">
         {QUESTION_TEXT[props.question]}
       </p>
-      <label class="a-text flex items-center gap-2" data-variant="small">
-        Confidence
-        <select
-          value={confidence()}
-          disabled={busy()}
-          onChange={(e) => setConfidence(Number(e.currentTarget.value))}
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="a-text" data-variant="small" id={`conf-${props.question}`}>
+          Confidence
+        </span>
+        <div
+          class="a-toggle-group"
+          role="group"
+          aria-labelledby={`conf-${props.question}`}
         >
-          <For each={[1, 2, 3, 4]}>{(c) => <option value={c}>{c}</option>}</For>
-        </select>
-      </label>
+          <For each={[1, 2, 3, 4]}>
+            {(c) => (
+              <button
+                type="button"
+                class="a-toggle"
+                data-variant="outline"
+                data-size="sm"
+                aria-pressed={confidence() === c}
+                disabled={busy()}
+                onClick={() => setConfidence(c)}
+              >
+                {c}
+              </button>
+            )}
+          </For>
+        </div>
+      </div>
       <div class="flex gap-2">
-        <button
-          class="a-button"
-          data-size="sm"
-          disabled={busy()}
-          onClick={() => answer(true)}
-        >
-          Yes
-        </button>
-        <button
-          class="a-button"
-          data-size="sm"
-          disabled={busy()}
-          onClick={() => answer(false)}
-        >
-          No
-        </button>
+        <For each={[true, false]}>
+          {(yes) => (
+            <AnswerButton
+              yes={yes}
+              chosen={answerLook(sent(), yes, confidence()).chosen}
+              pending={answerLook(sent(), yes, confidence()).pending}
+              filled={answerLook(sent(), yes, confidence()).filled}
+              disabled={busy()}
+              label={answerLook(sent(), yes, confidence()).label}
+              onClick={() => answer(yes)}
+            />
+          )}
+        </For>
       </div>
       <Show when={sent()}>
         {(a) => (
-          <div class="flex items-center gap-2">
-            <span class="text-sm">
-              {a().answer.yes ? 'Yes' : 'No'} · {STATE_TEXT[a().state]}
-              <Show when={a().state === 'failed' && a().error}>
-                : {a().error}
-              </Show>
-            </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm">{a().answer.yes ? 'Yes' : 'No'}</span>
+            <Chip
+              status={STATE_TEXT[a().state]}
+              state={STATE_CHIP[a().state]}
+            />
+            <Show when={a().state === 'failed' && a().error}>
+              <span class="text-sm">{a().error}</span>
+            </Show>
             <Show when={a().state === 'holding'}>
               <button
                 class="a-button"
@@ -204,6 +238,6 @@ function Question(props: {
           </div>
         )}
       </Show>
-    </section>
+    </Card>
   );
 }

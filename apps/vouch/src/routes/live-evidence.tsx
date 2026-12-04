@@ -1,6 +1,6 @@
 import { useParams } from '@solidjs/router';
 import { For, Match, Switch, createResource } from 'solid-js';
-import { Back } from '@/components';
+import { Ago, Back, Card, Meta, ShortId } from '@/components';
 import { LIVE, isOperatorId } from '@/live/config';
 import { evidenceView, readEvidence } from '@/live/evidence';
 
@@ -18,8 +18,8 @@ export default function LiveEvidence() {
       <h1 class="a-head" data-level="2">
         Interfold answers
       </h1>
-      <p class="a-text break-all" data-variant="small">
-        Operator · {operator()}
+      <p class="a-text flex items-center gap-2" data-variant="small">
+        Operator <ShortId id={operator()} />
       </p>
       <Switch>
         <Match when={!isOperatorId(operator())}>
@@ -28,7 +28,7 @@ export default function LiveEvidence() {
           </p>
         </Match>
         <Match when={evidenceView(answers) === 'error'}>
-          <section class="a-card flex flex-col gap-2" data-variant="default">
+          <Card>
             <p class="a-text">
               Could not read the answers from {LIVE.nodeUrl}:{' '}
               {String(answers.error?.message ?? answers.error)}
@@ -40,12 +40,12 @@ export default function LiveEvidence() {
             >
               Try again
             </button>
-          </section>
+          </Card>
         </Match>
         <Match when={evidenceView(answers) === 'loading'}>
-          <p class="a-text" data-variant="muted">
-            Reading…
-          </p>
+          <div class="flex flex-col gap-3" role="status" aria-label="Reading…">
+            <For each={[1, 2, 3]}>{() => <span class="a-skeleton h-10" />}</For>
+          </div>
         </Match>
         <Match when={answers()}>
           {(list) => (
@@ -58,25 +58,23 @@ export default function LiveEvidence() {
                 Records returned by {LIVE.nodeUrl}. They carry no signatures
                 that this page checks.
               </p>
-              <section
-                class="a-card flex flex-col gap-2"
-                data-variant="default"
-              >
+              <section class="a-card vouch-list" data-variant="default">
                 <For
                   each={list()}
                   fallback={<p class="a-text">No Interfold answers yet.</p>}
                 >
                   {(a) => (
-                    <div class="flex flex-col">
-                      <span class="font-medium">
-                        {a.question} · {a.yes ? 'Yes' : 'No'} · confidence{' '}
-                        {a.confidence}
-                      </span>
-                      <span class="a-text break-all" data-variant="small">
-                        {a.evaluator} ·{' '}
-                        <time datetime={new Date(a.modified).toISOString()}>
-                          {new Date(a.modified).toLocaleString()}
-                        </time>
+                    <div class="flex flex-col gap-1 py-2">
+                      <Meta>
+                        <span class="font-medium">{a.question}</span>
+                        <b data-state={a.yes ? 'good' : 'bad'}>
+                          {a.yes ? 'Yes' : 'No'}
+                        </b>
+                        <span>confidence {a.confidence}</span>
+                      </Meta>
+                      <span class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                        <ShortId id={a.evaluator} />
+                        <Ago time={new Date(a.modified).toISOString()} />
                       </span>
                     </div>
                   )}

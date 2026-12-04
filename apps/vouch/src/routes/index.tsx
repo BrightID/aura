@@ -1,7 +1,7 @@
 import { A } from '@solidjs/router';
 import { For, Match, Show, Switch, type JSX } from 'solid-js';
 import { useApp } from '@/app';
-import { Ago, Chip, Row } from '@/components';
+import { Ago, Card, Chip, Icon, Meta, Row } from '@/components';
 import { deriveRequestQueue } from '@/model/derive';
 import {
   askName,
@@ -25,14 +25,34 @@ const KIND_NAMES = {
   operator: 'node operator question',
 };
 
-const Card = (props: { children: JSX.Element }) => (
-  <section class="a-card flex flex-col gap-2" data-variant="default">
-    {props.children}
-  </section>
+const ROLE_ICON = {
+  subject: 'user-check',
+  operator: 'badge-check',
+  player: 'gamepad-2',
+  trainer: 'dumbbell',
+  manager: 'briefcase',
+} as const;
+
+/** One step of the node operator setup, ticked when done. */
+const Step = (props: { done: boolean; children: JSX.Element }) => (
+  <li class="flex items-center gap-2">
+    <span data-state={props.done ? 'good' : 'dim'}>
+      <Icon name={props.done ? 'circle-check' : 'circle'} />
+    </span>
+    <span class="flex-1">{props.children}</span>
+    <span class="sr-only">{props.done ? 'done' : 'not done'}</span>
+  </li>
 );
 
 const Title = (props: { children: string; bad?: boolean }) => (
-  <h2 class="a-head" data-level="4" data-state={props.bad ? 'bad' : undefined}>
+  <h2
+    class="a-head flex items-center gap-2"
+    data-level="4"
+    data-state={props.bad ? 'bad' : undefined}
+  >
+    <Show when={props.bad}>
+      <Icon name="circle-alert" />
+    </Show>
     {props.children}
   </h2>
 );
@@ -47,6 +67,11 @@ export default function Home() {
         <Card>
           <Title>Welcome to Vouch</Title>
           <p class="a-text">
+            In Vouch, people answer for each other: whether someone should be a
+            player, a trainer or a manager, and whether a node operator can be
+            trusted with a key.
+          </p>
+          <p class="a-text" data-variant="muted">
             Pick a person in Practice to see Vouch as they do.
           </p>
           <button
@@ -54,7 +79,8 @@ export default function Home() {
             class="a-button self-start"
             onClick={() => setPracticeOpen(true)}
           >
-            Open Practice
+            <Icon name="user" />
+            Pick a person
           </button>
         </Card>
       }
@@ -78,9 +104,10 @@ function SignedIn(props: { p: string }) {
         <Row
           title={`Node ${i() + 1}`}
           sub={
-            <>
-              {node.location} · <Ago time={node.added} />
-            </>
+            <Meta>
+              <span>{node.location}</span>
+              <Ago time={node.added} />
+            </Meta>
           }
         />
       )}
@@ -88,18 +115,19 @@ function SignedIn(props: { p: string }) {
   );
   const setup = () => (
     <section class="flex flex-col gap-1">
-      <h3 class="a-head" data-level="6">
+      <h3 class="a-head" data-level="5">
         Your setup
       </h3>
       <For each={nodes()}>
         {(node, i) => (
           <p class="text-sm">
-            Node {i() + 1} · {node.location}
+            <span class="text-muted-foreground">Node {i() + 1}</span>{' '}
+            {node.location}
           </p>
         )}
       </For>
       <p class="text-sm">
-        Shared control ·{' '}
+        <span class="text-muted-foreground">Shared control</span>{' '}
         {api.disclosure
           .get(props.p)
           .controlRelationships.map((id) => label(api, id))
@@ -110,18 +138,20 @@ function SignedIn(props: { p: string }) {
   const asks = () => (
     <Show when={asked().length}>
       <section class="flex flex-col gap-1">
-        <h3 class="a-head" data-level="6">
+        <h3 class="a-head" data-level="5">
           Your asks
         </h3>
-        <For each={asked()}>
-          {(x) => (
-            <Row
-              title={askName(api, x)}
-              tail={<Chip status={askStatus(api, props.p, x.to)} />}
-              sub={<Ago time={x.time} />}
-            />
-          )}
-        </For>
+        <div class="vouch-list">
+          <For each={asked()}>
+            {(x) => (
+              <Row
+                title={askName(api, x)}
+                tail={<Chip status={askStatus(api, props.p, x.to)} />}
+                sub={<Ago time={x.time} />}
+              />
+            )}
+          </For>
+        </div>
       </section>
     </Show>
   );
@@ -135,7 +165,10 @@ function SignedIn(props: { p: string }) {
         <div class="flex flex-wrap gap-2" aria-label="Your roles">
           <For each={chips().items}>
             {(chip) => (
-              <span class="a-badge role-chip" data-role={chip.role}>
+              <span class="a-badge role-chip gap-1" data-role={chip.role}>
+                <span class="role-word" data-role={chip.role}>
+                  <Icon name={ROLE_ICON[chip.role]} />
+                </span>
                 {chipName(chip.role)}
                 <Show
                   when={chip.state}
@@ -162,37 +195,71 @@ function SignedIn(props: { p: string }) {
           {(ask) => (
             <A class="vouch-link" href={href('/requests')}>
               {ask().role === 'trainer' ? 'Trainer' : 'Manager'} ask ·{' '}
-              {ask().yes} of {ask().required} Yes
+              {ask().yes} of {ask().required} Yes <Icon name="arrow-right" />
             </A>
           )}
         </Show>
       </Show>
       <Show when={isOperator(api, props.p)}>
-        <p class="a-text" data-variant="muted">
-          Key ✓ · Nodes {nodes().length ? '✓' : '—'} · Shared control{' '}
-          {sharedControlDone(api, props.p) ? '✓' : '—'} · Endorsed {yes()} of 2
-        </p>
+        <Card>
+          <h2 class="a-head" data-level="5">
+            Node operator setup
+          </h2>
+          <ul class="flex flex-col gap-2 text-sm">
+            <Step done>Key</Step>
+            <Step done={!!nodes().length}>Nodes</Step>
+            <Step done={sharedControlDone(api, props.p)}>Shared control</Step>
+            <Step done={yes() >= 2}>
+              <span class="flex flex-col gap-1">
+                Endorsed · {yes()} of 2
+                <progress
+                  class="a-progress"
+                  value={Math.min(yes(), 2)}
+                  max={2}
+                  aria-label="Endorsements"
+                />
+              </span>
+            </Step>
+          </ul>
+        </Card>
       </Show>
       <Show when={queue().active.length}>
-        <div class="flex flex-col gap-2">
-          <A class="vouch-link" href={href('/requests')}>
-            Requests waiting · {queue().active.length} →
-          </A>
-          <div class="flex flex-wrap gap-2" aria-label="Requests by kind">
-            <For
-              each={Object.entries(requestKinds(queue().active)).filter(
-                ([, n]) => n,
-              )}
-            >
-              {([kind, n]) => (
-                <span class="a-badge role-chip" data-size="sm" data-role={kind}>
-                  {n} {KIND_NAMES[kind as keyof typeof KIND_NAMES]}
-                  {n === 1 ? '' : 's'}
-                </span>
-              )}
-            </For>
-          </div>
-        </div>
+        <A
+          class="a-card flex items-center gap-4 no-underline"
+          data-variant="default"
+          data-interactive
+          href={href('/requests')}
+        >
+          <span class="a-head" data-level="2">
+            {queue().active.length}
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col gap-1">
+            <span class="font-medium">
+              {queue().active.length === 1
+                ? 'Request waiting on you'
+                : 'Requests waiting on you'}
+            </span>
+            <span class="flex flex-wrap gap-1" aria-label="Requests by kind">
+              <For
+                each={Object.entries(requestKinds(queue().active)).filter(
+                  ([, n]) => n,
+                )}
+              >
+                {([kind, n]) => (
+                  <span
+                    class="a-badge role-chip"
+                    data-size="sm"
+                    data-role={kind}
+                  >
+                    {n} {KIND_NAMES[kind as keyof typeof KIND_NAMES]}
+                    {n === 1 ? '' : 's'}
+                  </span>
+                )}
+              </For>
+            </span>
+          </span>
+          <Icon name="chevron-right" class="text-muted-foreground" />
+        </A>
       </Show>
       {/* For homeCard's other results (choose-role, list-nodes, more-nodes,
           shared-control, player, trainer, manager) Home shows no card: each card
@@ -211,16 +278,17 @@ function SignedIn(props: { p: string }) {
         <Match when={homeCard(api, props.p) === 'all-set'}>
           <Card>
             <Title>You're all set as a node operator</Title>
-            {nodeRows()}
+            <div class="vouch-list">{nodeRows()}</div>
             <A class="vouch-link" href={href('/partner')}>
-              What Interfold sees →
+              What Interfold sees <Icon name="arrow-right" />
             </A>
           </Card>
         </Match>
         <Match when={homeCard(api, props.p) === 'waiting'}>
           <Card>
-            <p class="a-text" data-state="good">
-              ✓ You've done your part. Now we wait for their answers.
+            <p class="a-text flex items-center gap-2" data-state="good">
+              <Icon name="circle-check" />
+              You've done your part. Now we wait for their answers.
             </p>
             <Title>You're waiting on endorsements</Title>
             <p class="a-text" data-variant="muted">

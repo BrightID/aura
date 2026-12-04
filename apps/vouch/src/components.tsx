@@ -1,5 +1,6 @@
 import { A } from '@solidjs/router';
 import { For, Show, createSignal, onCleanup, type JSX } from 'solid-js';
+import { iconUrl } from '@aura/ui/icon';
 import { answerKey, useApp } from '@/app';
 import type { Vote } from '@/adapter/types';
 import { choiceKey } from '@/model/derive';
@@ -14,6 +15,119 @@ import {
 
 // The small pieces the screens share.
 
+/** A Lucide icon from @aura/ui, sized by the font size. Decorative only. */
+export const Icon = (props: { name: string; class?: string }) => (
+  <span
+    class={`a-icon ${props.class ?? ''}`}
+    style={{ '--icon-url': `url('${iconUrl(props.name)}')` }}
+    aria-hidden="true"
+  />
+);
+
+export const Card = (props: { children: JSX.Element }) => (
+  <section class="a-card flex flex-col gap-3" data-variant="default">
+    {props.children}
+  </section>
+);
+
+/**
+ * A heading, with an optional count, over a list of rows with a rule between
+ * each. With `collapsible` it is a <details>, and `open` sets whether it
+ * starts open; the person can still open and close it.
+ */
+export function Section(props: {
+  title: string;
+  count?: number;
+  level?: 4 | 5;
+  collapsible?: boolean;
+  open?: boolean;
+  children: JSX.Element;
+}) {
+  const heading = () => (
+    <>
+      {props.title}
+      <Show when={props.count !== undefined}>
+        <span class="a-badge" data-variant="secondary" data-size="sm">
+          {props.count}
+        </span>
+      </Show>
+    </>
+  );
+  const body = () => <div class="vouch-list">{props.children}</div>;
+  return (
+    <Show
+      when={props.collapsible}
+      fallback={
+        <section class="flex flex-col gap-2">
+          <h2 class="vouch-section-title a-head" data-level={props.level ?? 5}>
+            {heading()}
+          </h2>
+          {body()}
+        </section>
+      }
+    >
+      <details class="vouch-section" open={props.open}>
+        <summary
+          class="vouch-section-title a-head"
+          data-level={props.level ?? 5}
+        >
+          <Icon name="chevron-right" class="vouch-caret" />
+          {heading()}
+        </summary>
+        <div class="pt-2">{body()}</div>
+      </details>
+    </Show>
+  );
+}
+
+/**
+ * Small facts, such as a time and a count, side by side with a faint dot
+ * between them, instead of one string joined with "·".
+ */
+export const Meta = (props: { children: JSX.Element }) => (
+  <span class="vouch-meta">{props.children}</span>
+);
+
+/**
+ * An id, such as a BrightID or key, with a button that copies it and the
+ * whole id in the tooltip. An id longer than 14 characters shows as its first
+ * 6 and last 4 characters; a shorter one shows whole.
+ */
+export function ShortId(props: { id: string }) {
+  const [copied, setCopied] = createSignal(false);
+  const short = () =>
+    props.id.length > 14
+      ? `${props.id.slice(0, 6)}…${props.id.slice(-4)}`
+      : props.id;
+  const copy = async () => {
+    try {
+      // navigator.clipboard is missing outside secure contexts (plain http).
+      await navigator.clipboard.writeText(props.id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Nothing to copy with; the id is still in the tooltip.
+    }
+  };
+  return (
+    <span class="inline-flex items-center gap-1">
+      <code class="text-sm" title={props.id}>
+        {short()}
+      </code>
+      <button
+        type="button"
+        class="a-button"
+        data-variant="ghost"
+        data-size="icon-sm"
+        aria-label={copied() ? 'Copied' : `Copy ${props.id}`}
+        onClick={() => void copy()}
+      >
+        <Icon name={copied() ? 'check' : 'copy'} />
+      </button>
+    </span>
+  );
+}
+
 export const Ago = (props: { time?: string }) => (
   <time
     datetime={props.time}
@@ -23,11 +137,25 @@ export const Ago = (props: { time?: string }) => (
   </time>
 );
 
-export const Chip = (props: { status: string }) => (
-  <span class="a-badge" data-size="sm" data-state={stateClass(props.status)}>
-    {props.status}
-  </span>
-);
+const STATE_ICON: Record<string, string> = {
+  good: 'circle-check',
+  bad: 'circle-alert',
+  pending: 'clock',
+};
+
+/**
+ * A status word in its state's colour and icon, so the state does not rest
+ * on colour alone. `state` overrides the state read from the word.
+ */
+export function Chip(props: { status: string; state?: string }) {
+  const state = () => props.state ?? stateClass(props.status);
+  return (
+    <span class="a-badge gap-1" data-size="sm" data-state={state()}>
+      <Show when={STATE_ICON[state()]}>{(name) => <Icon name={name()} />}</Show>
+      {props.status}
+    </span>
+  );
+}
 
 /** A role name in its role colour. */
 export const RoleWord = (props: { role: string; children: JSX.Element }) => (
@@ -53,12 +181,13 @@ export function Back(props: { to: '/' | '/requests' }) {
       data-variant="ghost"
       data-size="sm"
     >
-      ← Back
+      <Icon name="arrow-left" />
+      Back
     </A>
   );
 }
 
-/** A list row: links to `href` when given. */
+/** A list row. When `href` is given, the row links there and ends in a chevron. */
 export function Row(props: {
   title: JSX.Element;
   sub?: JSX.Element;
@@ -69,11 +198,16 @@ export function Row(props: {
     <>
       <span class="flex min-w-0 flex-1 flex-col">
         <span class="truncate font-medium">{props.title}</span>
-        <span class="text-sm text-muted-foreground">
-          {props.sub ?? 'Not rated yet'}
-        </span>
+        <Show when={props.sub}>
+          <span class="text-sm text-muted-foreground">{props.sub}</span>
+        </Show>
       </span>
-      <span class="flex shrink-0 items-center gap-1">{props.tail}</span>
+      <span class="flex shrink-0 items-center gap-1">
+        {props.tail}
+        <Show when={props.href}>
+          <Icon name="chevron-right" class="text-muted-foreground" />
+        </Show>
+      </span>
     </>
   );
   return (
@@ -127,11 +261,11 @@ export function VoteList(props: { votes: Vote[] }) {
       <For each={props.votes}>
         {(v) => (
           <div class="flex justify-between gap-2 text-sm">
-            <span>
-              {label(api, v.r)}{' '}
-              <b data-state={v.yes ? 'good' : 'bad'}>{v.yes ? 'Yes' : 'No'}</b>{' '}
-              · confidence {v.c}
-            </span>
+            <Meta>
+              <span>{label(api, v.r)}</span>
+              <b data-state={v.yes ? 'good' : 'bad'}>{v.yes ? 'Yes' : 'No'}</b>
+              <span>confidence {v.c}</span>
+            </Meta>
             <Ago time={v.t} />
           </div>
         )}
@@ -147,7 +281,10 @@ export function DoneState(props: {
 }) {
   return (
     <div class="a-card flex flex-col items-start gap-2" data-variant="default">
-      <span class="font-semibold">{props.title}</span>
+      <span class="flex items-center gap-2 font-semibold" data-state="good">
+        <Icon name="circle-check" />
+        {props.title}
+      </span>
       <Show when={props.next}>
         <button type="button" class="a-button" onClick={props.onNext}>
           {props.next}
@@ -210,6 +347,64 @@ function holdToAnswer(
   };
 }
 
+/**
+ * The look of a Yes or No answer button: its colour, its word, and four
+ * confidence marks, `filled` of them lit. Practice and live answers share it;
+ * each wires its own handlers.
+ */
+export function AnswerButton(props: {
+  yes: boolean;
+  chosen: boolean;
+  pending?: boolean;
+  filled: number;
+  disabled?: boolean;
+  label: string;
+  onPointerDown?: (
+    e: PointerEvent & { currentTarget: HTMLButtonElement },
+  ) => void;
+  onPointerUp?: () => void;
+  onPointerCancel?: () => void;
+  onClick: () => void;
+}) {
+  const word = props.yes ? 'Yes' : 'No';
+  return (
+    <button
+      type="button"
+      class="a-button answer-slot w-full"
+      data-color={props.yes ? 'success' : 'destructive'}
+      data-variant={props.chosen ? undefined : 'outline'}
+      aria-pressed={props.chosen}
+      aria-label={props.label}
+      disabled={props.disabled}
+      onPointerDown={(e) => props.onPointerDown?.(e)}
+      onPointerUp={() => props.onPointerUp?.()}
+      onPointerCancel={() => props.onPointerCancel?.()}
+      onClick={() => props.onClick()}
+    >
+      <span class="flex items-center gap-1">
+        <Show
+          when={props.chosen && props.pending}
+          fallback={
+            <>
+              <Show when={props.chosen}>
+                <Icon name="check" />
+              </Show>
+              {word}
+            </>
+          }
+        >
+          Sending…
+        </Show>
+      </span>
+      <span class="conf-segs" aria-hidden="true">
+        <For each={[1, 2, 3, 4]}>
+          {(i) => <i data-filled={props.filled >= i} />}
+        </For>
+      </span>
+    </button>
+  );
+}
+
 function AnswerSlot(props: {
   yes: boolean;
   chosen: boolean;
@@ -224,44 +419,27 @@ function AnswerSlot(props: {
   const word = props.yes ? 'Yes' : 'No';
   return (
     <div class="flex flex-1 flex-col items-center gap-1">
-      <button
-        type="button"
-        class="a-button answer-slot w-full"
-        data-color={props.yes ? 'success' : 'destructive'}
-        data-variant={props.chosen ? undefined : 'outline'}
-        aria-pressed={props.chosen}
-        aria-label={
-          word + (props.chosen ? `, confidence ${props.conf} of 4` : '')
-        }
+      <AnswerButton
+        yes={props.yes}
+        chosen={props.chosen}
+        pending={props.pending}
+        filled={held() || (props.chosen ? props.conf : 0)}
+        label={word + (props.chosen ? `, confidence ${props.conf} of 4` : '')}
         onPointerDown={hold.onPointerDown}
         onPointerUp={hold.onPointerUp}
         onPointerCancel={hold.stop}
         onClick={hold.onClick}
-      >
-        <span>{props.chosen ? (props.pending ? '' : 'Sent ✓') : word}</span>
-        <span class="conf-segs" aria-hidden="true">
-          <For each={[1, 2, 3, 4]}>
-            {(i) => (
-              <i
-                data-filled={(held() || (props.chosen ? props.conf : 0)) >= i}
-              />
-            )}
-          </For>
-        </span>
-      </button>
+      />
       <Show when={props.pending && props.chosen}>
-        <span class="text-sm">
-          Sending…{' '}
-          <button
-            type="button"
-            class="a-button"
-            data-variant="ghost"
-            data-size="sm"
-            onClick={props.onUndo}
-          >
-            Undo
-          </button>
-        </span>
+        <button
+          type="button"
+          class="a-button"
+          data-variant="ghost"
+          data-size="sm"
+          onClick={props.onUndo}
+        >
+          Undo
+        </button>
       </Show>
     </div>
   );
@@ -367,14 +545,25 @@ export function AnswerControl(props: {
       <p class="text-sm" aria-live="polite">
         <Show
           when={!entry()}
-          fallback={`Confidence ${entry()?.conf} of 4 · Tap again or Undo`}
+          fallback={
+            <Meta>
+              <span>Confidence {entry()?.conf} of 4</span>
+              <span>Tap again or Undo</span>
+            </Meta>
+          }
         >
           <Show when={record()}>
             {(r) => (
-              <span data-state={r().yes ? 'good' : 'bad'}>
-                {r().edited ? 'Edited · ' : ''}Answered {r().yes ? 'Yes' : 'No'}{' '}
-                · confidence {r().conf || 1} · <Ago time={r().time} />
-              </span>
+              <Meta>
+                <b data-state={r().yes ? 'good' : 'bad'}>
+                  Answered {r().yes ? 'Yes' : 'No'}
+                </b>
+                <span>confidence {r().conf || 1}</span>
+                <Ago time={r().time} />
+                <Show when={r().edited}>
+                  <span>Edited</span>
+                </Show>
+              </Meta>
             )}
           </Show>
         </Show>
