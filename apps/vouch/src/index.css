@@ -166,9 +166,97 @@
     background: currentColor;
   }
 
+  /* Motion. Each page's parts rise in one after another; rows, buttons and
+     tabs answer a press; an answer pops when chosen; sections slide open. */
+  .vouch-main > * {
+    animation: a-rise 0.28s ease-out backwards;
+  }
+  .vouch-main > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .vouch-main > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .vouch-main > :nth-child(n + 4) {
+    animation-delay: 120ms;
+  }
+  .vouch-row,
+  .a-tab,
+  .answer-slot {
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      transform 0.1s;
+  }
+  .vouch-row[data-tap]:active,
+  .a-tab:active {
+    transform: scale(0.985);
+  }
+  .answer-slot:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .answer-slot[aria-pressed='true'] {
+    animation: vouch-pop 0.3s ease-out;
+  }
+  .conf-segs i {
+    transition:
+      background-color 0.15s,
+      transform 0.15s;
+  }
+  .conf-segs i[data-filled='true'] {
+    transform: scaleY(1.5);
+  }
+  .vouch-status > * {
+    animation: a-fade 0.2s ease-out;
+  }
+  .vouch-done {
+    animation: a-rise 0.3s ease-out;
+  }
+  .vouch-done [data-state='good'] .a-icon {
+    animation: vouch-pop 0.4s ease-out 0.1s backwards;
+  }
+  /* Opening a <details> slides its content down where the browser can
+     animate to height: auto; elsewhere it opens at once, as before. */
+  .vouch-main details {
+    interpolate-size: allow-keywords;
+  }
+  .vouch-main details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.2s ease-out,
+      content-visibility 0.2s allow-discrete;
+  }
+  .vouch-main details[open]::details-content {
+    height: auto;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .vouch-caret {
+    .vouch-caret,
+    .vouch-row,
+    .a-tab,
+    .answer-slot,
+    .conf-segs i,
+    .vouch-main details::details-content {
       transition: none;
     }
+    .vouch-main > *,
+    .answer-slot[aria-pressed='true'],
+    .vouch-status > *,
+    .vouch-done,
+    .vouch-done [data-state='good'] .a-icon {
+      animation: none;
+    }
+    .vouch-row[data-tap]:active,
+    .a-tab:active,
+    .answer-slot:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+@keyframes vouch-pop {
+  40% {
+    transform: scale(1.06);
   }
 }

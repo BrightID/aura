@@ -207,7 +207,7 @@ function Queue(props: { p: string }) {
                       sub={
                         <span class="flex flex-wrap items-center gap-2">
                           <span
-                            class="inline-flex gap-1"
+                            class="inline-flex gap-3"
                             aria-label="Answers for keyholder, self-custody and disclosure"
                           >
                             <For each={QUESTIONS}>
@@ -291,26 +291,25 @@ function Queue(props: { p: string }) {
           </Show>
         </div>
         <div class="flex min-w-0 flex-col gap-4">
-          <Part title="Sent" count={sent().open.length} />
-          <For
-            each={sentKinds()}
-            fallback={
-              <p class="a-text" data-variant="muted">
-                Nothing waiting on others.
-              </p>
-            }
-          >
+          <Show when={sent().open.length}>
+            <Part title="Sent" count={sent().open.length} />
+          </Show>
+          <For each={sentKinds()}>
             {(kind) => {
               const asks = () => sent().open.filter((x) => x.request === kind);
               return (
-                <Section
-                  title={`${sentKindName(kind)} ask`}
-                  count={asks().length}
-                >
-                  <p class="a-text py-2" data-variant="muted">
-                    {asks().filter((x) => x.answered === 'Yes').length} of{' '}
-                    {asks().length} Yes
-                  </p>
+                <Section title={`${sentKindName(kind)} ask`}>
+                  <div class="flex flex-col gap-1 py-2">
+                    <span class="a-text" data-variant="muted">
+                      {yesCount(asks())} of {asks().length} Yes
+                    </span>
+                    <progress
+                      class="a-progress"
+                      value={yesCount(asks())}
+                      max={asks().length}
+                      aria-label={`${sentKindName(kind)} ask answers`}
+                    />
+                  </div>
                   <For each={asks()}>
                     {(x) => (
                       <Row
@@ -340,15 +339,8 @@ function Queue(props: { p: string }) {
             }}
           </For>
 
-          <Section title="Done" count={answeredCount()} level={4} collapsible>
-            <Show
-              when={answeredCount()}
-              fallback={
-                <p class="a-text py-2" data-variant="muted">
-                  No earlier answers.
-                </p>
-              }
-            >
+          <Show when={answeredCount()}>
+            <Section title="Done" count={answeredCount()} level={4} collapsible>
               <For each={history()}>
                 {(row) => {
                   const role = historyRole(row);
@@ -409,8 +401,8 @@ function Queue(props: { p: string }) {
                   />
                 )}
               </For>
-            </Show>
-          </Section>
+            </Section>
+          </Show>
           <p class="a-text" data-variant="muted">
             {queue().active.length
               ? queue().incoming.some((x) => x.status === 'Seated')
@@ -423,6 +415,9 @@ function Queue(props: { p: string }) {
     </Show>
   );
 }
+
+const yesCount = (asks: { answered: string }[]) =>
+  asks.filter((x) => x.answered === 'Yes').length;
 
 const deferredWhat = (type: string) =>
   type === 'player'

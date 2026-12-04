@@ -4,9 +4,9 @@ import Icon from '@aura/ui/icon-solid';
 import { answerKey, useApp } from '@/app';
 import type { Vote } from '@/adapter/types';
 import { choiceKey } from '@/model/derive';
+import { holdToAnswer } from '@/hold';
 import {
   ago,
-  confidenceFromHold,
   label,
   ownAnswer,
   stateClass,
@@ -271,7 +271,10 @@ export function DoneState(props: {
   onNext?: () => void;
 }) {
   return (
-    <div class="a-card flex flex-col items-start gap-2" data-variant="default">
+    <div
+      class="vouch-done a-card flex flex-col items-start gap-2"
+      data-variant="default"
+    >
       <span class="flex items-center gap-2 font-semibold" data-state="good">
         <Icon name="circle-check" />
         {props.title}
@@ -283,59 +286,6 @@ export function DoneState(props: {
       </Show>
     </div>
   );
-}
-
-/**
- * Press and hold: the confidence grows the longer the button is held (see
- * confidenceFromHold), and the answer is given on release. A click without a
- * press, such as from the keyboard, answers at confidence 1.
- */
-function holdToAnswer(
-  setHeld: (conf: number) => void,
-  onAnswer: (conf: number) => void,
-) {
-  let start = 0;
-  let clickUntil = 0;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  const stop = () => {
-    clearInterval(timer);
-    timer = undefined;
-    setHeld(0);
-  };
-  return {
-    stop,
-    onPointerDown(e: PointerEvent & { currentTarget: HTMLButtonElement }) {
-      // Only the primary button (left click, touch or pen) starts a hold.
-      // onPointerUp answers whenever a hold is running, so a right- or
-      // middle-click that started one would send an answer on release.
-      if (e.button !== 0) return;
-      start = performance.now();
-      setHeld(1);
-      timer = setInterval(
-        () => setHeld(confidenceFromHold(performance.now() - start)),
-        60,
-      );
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // setPointerCapture throws if the pointer is already gone. Capture only
-        // keeps the hold going when the pointer slides off the button, so
-        // the hold works without it.
-      }
-    },
-    onPointerUp() {
-      if (!timer) return;
-      const conf = confidenceFromHold(performance.now() - start);
-      stop();
-      // The browser fires a click right after this pointerup. Without this
-      // guard that click would answer a second time, at confidence 1.
-      clickUntil = Date.now() + 600;
-      onAnswer(conf);
-    },
-    onClick() {
-      if (Date.now() > clickUntil) onAnswer(1);
-    },
-  };
 }
 
 /**
@@ -533,7 +483,7 @@ export function AnswerControl(props: {
         {slot(true)}
         {slot(false)}
       </div>
-      <p class="text-sm" aria-live="polite">
+      <p class="vouch-status text-sm" aria-live="polite">
         <Show
           when={!entry()}
           fallback={
