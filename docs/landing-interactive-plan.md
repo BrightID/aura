@@ -2,7 +2,7 @@
 
 ## Goal
 
-Today the landing page (`apps/landing/src/lib/components/*`) has two interactive parts: the mobile menu and the FAQ `<details>`. `app.css` has no motion. This plan adds interactions that show how Aura works. It keeps these rules from `docs/landing-redesign-plan.md`: no glow, no gradients, no invented metrics and no fake live network data, and every illustration stays labelled as conceptual.
+Before this plan, the landing page (`apps/landing/src/lib/components/*`) had two interactive parts: the mobile menu and the FAQ `<details>`, and `app.css` had no motion. The interactions below are built; they show how Aura works. Each one follows these rules from `docs/landing-redesign-plan.md`: no glow, no gradients, no invented metrics and no fake live network data, and every illustration stays labelled as conceptual.
 
 ## Work, in order of value
 
