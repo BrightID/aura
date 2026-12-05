@@ -2,23 +2,26 @@ export default function UseCases() {
   return (
     <section id="use-cases" class="use-section">
       <div class="page-width">
-        <div class="section-heading">
+        <div class="section-heading" data-reveal>
           <p class="eyebrow">02 / FOR DECENTRALIZED PROJECTS</p>
           <h2>
             More wallets ≠<br />
             <em>more people.</em>
           </h2>
           <p>
-            Put human verification where
-            <br />
+            Put human verification where <br />
             participation needs to mean something.
           </p>
         </div>
-        <div class="use-list">
+        <div class="use-list" data-reveal>
           <article>
             <span class="row-number">[ 01 ]</span>
             <span class="use-symbol" aria-hidden="true">
-              ↗
+              <svg viewBox="0 0 56 56">
+                <rect x="20" y="6" width="16" height="18" />
+                <rect x="6" y="28" width="44" height="22" />
+                <path d="M16 28h24" />
+              </svg>
             </span>
             <span class="use-tag">GOVERNANCE</span>
             <h3>Give people a voice.</h3>
@@ -30,7 +33,13 @@ export default function UseCases() {
           <article>
             <span class="row-number">[ 02 ]</span>
             <span class="use-symbol" aria-hidden="true">
-              ⊞
+              <svg viewBox="0 0 56 56">
+                <rect x="20" y="4" width="16" height="16" />
+                <path d="M28 20v8M10 28h36M10 28v8M46 28v8M28 28v8" />
+                <rect x="4" y="36" width="12" height="12" />
+                <rect x="22" y="36" width="12" height="12" />
+                <rect x="40" y="36" width="12" height="12" />
+              </svg>
             </span>
             <span class="use-tag">GRANTS & REWARDS</span>
             <h3>Distribute with intent.</h3>
@@ -42,7 +51,11 @@ export default function UseCases() {
           <article>
             <span class="row-number">[ 03 ]</span>
             <span class="use-symbol" aria-hidden="true">
-              ⌘
+              <svg viewBox="0 0 56 56">
+                <rect x="14" y="4" width="28" height="46" />
+                <path d="M4 50h48" />
+                <rect x="33" y="26" width="3" height="3" fill="currentColor" />
+              </svg>
             </span>
             <span class="use-tag">COMMUNITY ACCESS</span>
             <h3>Keep the door human.</h3>

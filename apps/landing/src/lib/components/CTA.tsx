@@ -3,12 +3,12 @@ export default function CTA() {
     <section class="cta-section">
       <div class="page-width">
         <p class="eyebrow">BUILD THE INTERNET PEOPLE CAN PARTICIPATE IN.</p>
-        <h2>
+        <h2 data-reveal>
           Open by design.
           <br />
           <em>Human by connection.</em>
         </h2>
-        <div class="cta-options">
+        <div class="cta-options" data-reveal>
           <div>
             <a class="action" href="/dashboard">
               Start building <span aria-hidden="true">↗</span>

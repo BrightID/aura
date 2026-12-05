@@ -5,11 +5,11 @@ export default function FAQ() {
         <p class="eyebrow">04 / PROTOCOL NOTES</p>
         <h2>Before you build.</h2>
         <a class="text-link" href="/docs">
-          Go deeper in the docs ↗
+          Go deeper in the docs <span aria-hidden="true">↗</span>
         </a>
       </div>
       <div class="faq-list">
-        <details>
+        <details data-reveal>
           <summary>
             What makes Aura decentralized?<span aria-hidden="true">+</span>
           </summary>
@@ -20,7 +20,7 @@ export default function FAQ() {
             documents.
           </p>
         </details>
-        <details>
+        <details data-reveal>
           <summary>
             Why do I need BrightID?<span aria-hidden="true">+</span>
           </summary>
@@ -29,7 +29,7 @@ export default function FAQ() {
             connections. Aura uses that foundation for its evaluation process.
           </p>
         </details>
-        <details>
+        <details data-reveal>
           <summary>
             Where can I use my verification?<span aria-hidden="true">+</span>
           </summary>
@@ -39,7 +39,7 @@ export default function FAQ() {
             accepts.
           </p>
         </details>
-        <details>
+        <details data-reveal>
           <summary>
             Can I build with Aura?<span aria-hidden="true">+</span>
           </summary>
@@ -49,7 +49,7 @@ export default function FAQ() {
             integration before getting started.
           </p>
           <a class="text-link" href="/demo">
-            Try the integration demo ↗
+            Try the integration demo <span aria-hidden="true">↗</span>
           </a>
         </details>
       </div>

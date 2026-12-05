@@ -8,8 +8,9 @@
   background: var(--paper);
   color: var(--ink);
   color-scheme: dark;
+  --header: 94px;
   font:
-    16px/1.65 'DM Sans',
+    16px/1.65 "DM Sans",
     sans-serif;
   min-height: 100vh;
 }
@@ -43,15 +44,15 @@ body:has(.landing-site) {
   color: #141714;
 }
 .landing-site section[id] {
-  scroll-margin-top: 30px;
+  scroll-margin-top: calc(var(--header) + 20px);
 }
 .landing-site .page-width {
-  width: min(1240px, calc(100% - 112px));
+  width: min(1360px, calc(100% - 112px));
   margin-inline: auto;
 }
 .landing-site .eyebrow {
   font:
-    10px/1.6 'DM Mono',
+    11px/1.6 "DM Mono",
     monospace;
   letter-spacing: 0.08em;
 }
@@ -90,10 +91,15 @@ body:has(.landing-site) {
 .landing-site .skip-link:focus {
   transform: translateY(0);
 }
+/* The header stays at the top of the screen, so the nav can show the section in view. */
 .landing-site .site-header {
-  width: min(1360px, calc(100% - 80px));
-  margin-inline: auto;
-  height: 94px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+}
+.landing-site .header-inner {
+  height: var(--header);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -110,8 +116,8 @@ body:has(.landing-site) {
   line-height: 1;
 }
 .landing-site .brand-mark {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   margin-right: 12px;
 }
 .landing-site .wordmark-dot {
@@ -122,6 +128,7 @@ body:has(.landing-site) {
   gap: 36px;
   font-size: 12px;
 }
+.landing-site .desktop-nav a[aria-current],
 .landing-site .desktop-nav a:hover,
 .landing-site .site-footer a:hover {
   color: var(--signal);
@@ -146,7 +153,7 @@ body:has(.landing-site) {
   display: grid;
   grid-template-columns: 1.18fr 1fr;
   gap: 45px;
-  padding-top: 75px;
+  padding-top: 40px;
 }
 .landing-site .hero-copy {
   padding-top: 12px;
@@ -205,7 +212,7 @@ body:has(.landing-site) {
 }
 .landing-site .hero-note {
   font:
-    10px 'DM Mono',
+    11px "DM Mono",
     monospace;
   color: var(--muted);
   margin-top: 18px;
@@ -218,7 +225,7 @@ body:has(.landing-site) {
   display: flex;
   justify-content: space-between;
   font:
-    9px 'DM Mono',
+    11px "DM Mono",
     monospace;
   color: var(--muted);
   border-top: 1px solid var(--line);
@@ -237,37 +244,15 @@ body:has(.landing-site) {
   border-top: 1px solid var(--line);
   padding-top: 16px;
   font:
-    9px/1.8 'DM Mono',
+    11px/1.8 "DM Mono",
     monospace;
   color: var(--muted);
-}
-.landing-site .trust-figure figcaption span:last-child {
-  text-align: right;
-  font-size: 8px;
-}
-.landing-site .hero-baseline {
-  grid-column: 1/-1;
-  margin-top: 20px;
-  padding-block: 25px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  font:
-    9px/1.5 'DM Mono',
-    monospace;
-  color: var(--muted);
-}
-.landing-site .hero-baseline a {
-  color: var(--signal);
-  font-size: 20px;
 }
 .landing-site .why-section {
   background: #edf0e6;
   color: #20271e;
   padding-block: 90px;
-  margin-top: 45px;
+  margin-top: 70px;
   --signal: #435333;
 }
 .landing-site .editorial-grid {
@@ -323,8 +308,6 @@ body:has(.landing-site) {
 }
 .landing-site .section-heading {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  align-items: end;
   gap: 25px;
   margin-bottom: 45px;
 }
@@ -333,8 +316,12 @@ body:has(.landing-site) {
   color: var(--muted);
 }
 .landing-site .section-heading > p:last-child {
-  font-size: 14px;
+  max-width: 440px;
+  font-size: 15px;
   color: var(--muted);
+}
+.landing-site .section-heading > p:last-child br {
+  display: none;
 }
 .landing-site .use-list {
   display: grid;
@@ -347,30 +334,49 @@ body:has(.landing-site) {
   display: flex;
   flex-direction: column;
   align-items: start;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.landing-site .use-list article:hover {
+  background: var(--ink);
+  color: var(--paper);
+  --signal: #435333;
+  --muted: #56604f;
 }
 .landing-site .use-list article:first-child {
   border: 0;
 }
 .landing-site .row-number {
   font:
-    10px 'DM Mono',
+    11px "DM Mono",
     monospace;
   color: var(--muted);
 }
 .landing-site .use-symbol {
   color: var(--signal);
-  font: 64px/1 monospace;
   margin-block: 35px;
+}
+.landing-site .use-symbol svg {
+  display: block;
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 .landing-site .use-tag {
   font:
-    9px 'DM Mono',
+    11px "DM Mono",
     monospace;
   color: var(--muted);
   letter-spacing: 0.08em;
 }
 .landing-site .use-list h3 {
   font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
   margin-block: 16px;
 }
 .landing-site .use-list p {
@@ -396,20 +402,34 @@ body:has(.landing-site) {
   color: var(--muted);
   margin-bottom: 24px;
 }
+/* Three boxed stages; the one matching the active step lights up. */
 .landing-site .integration-flow {
-  border-left: 2px solid var(--signal);
-  padding-left: 20px;
   display: flex;
   flex-direction: column;
-  align-items: start;
-  gap: 8px;
+  gap: 6px;
+  max-width: 340px;
   font:
-    9px 'DM Mono',
+    12px "DM Mono",
     monospace;
+  letter-spacing: 0.06em;
   color: var(--muted);
   margin-top: 38px;
 }
-.landing-site .integration-flow span:nth-child(3) {
+.landing-site .integration-flow span:nth-child(odd) {
+  border: 1px solid var(--line);
+  padding: 16px 20px;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background-color 0.2s;
+}
+.landing-site .integration-flow span:nth-child(even) {
+  padding-left: 20px;
+  font-size: 14px;
+}
+.landing-site .integration-flow .is-active {
+  border-color: var(--signal);
+  background: #1d221c;
   color: var(--signal);
 }
 .landing-site .process-list {
@@ -421,11 +441,23 @@ body:has(.landing-site) {
   display: flex;
   gap: 25px;
   border-top: 1px solid var(--line);
-  padding-block: 30px;
+  border-left: 3px solid transparent;
+  padding: 30px 0 30px 20px;
+  transition: border-color 0.2s;
+}
+.landing-site .process-list li.is-active {
+  border-left-color: var(--signal);
+}
+.landing-site .process-list li h3 {
+  color: #8f978c;
+  transition: color 0.2s;
+}
+.landing-site .process-list li.is-active h3 {
+  color: var(--ink);
 }
 .landing-site .process-list li > span {
   font:
-    11px 'DM Mono',
+    11px "DM Mono",
     monospace;
   color: var(--signal);
   padding-top: 6px;
@@ -512,7 +544,7 @@ body:has(.landing-site) {
   background: #344526;
 }
 .landing-site .cta-options p {
-  font-size: 10px;
+  font-size: 12px;
   color: #495c2c;
   margin-top: 12px;
 }
@@ -543,7 +575,7 @@ body:has(.landing-site) {
   border-top: 1px solid var(--line);
   padding-block: 24px;
   font:
-    9px/1.5 'DM Mono',
+    11px/1.5 "DM Mono",
     monospace;
   color: var(--muted);
 }
@@ -557,10 +589,31 @@ body:has(.landing-site) {
 .landing-site .not-found .action {
   margin-top: 28px;
 }
+/* Large screens get the same layout, scaled up evenly. */
+@media (min-width: 1600px) {
+  .landing-site {
+    zoom: 1.125;
+    --zoom: 1.125;
+  }
+}
+@media (min-width: 1920px) {
+  .landing-site {
+    zoom: 1.25;
+    --zoom: 1.25;
+  }
+}
+@media (min-width: 2400px) {
+  .landing-site {
+    zoom: 1.5;
+    --zoom: 1.5;
+  }
+}
 @media (max-width: 1050px) {
-  .landing-site .page-width,
-  .landing-site .site-header {
+  .landing-site .page-width {
     width: calc(100% - 64px);
+  }
+  .landing-site .desktop-nav {
+    gap: 24px;
   }
   .landing-site .hero {
     gap: 30px;
@@ -589,19 +642,18 @@ body:has(.landing-site) {
   }
 }
 @media (max-width: 760px) {
-  .landing-site .page-width,
-  .landing-site .site-header {
+  .landing-site .page-width {
     width: calc(100% - 40px);
   }
-  .landing-site .site-header {
-    height: 78px;
+  .landing-site {
+    --header: 78px;
   }
   .landing-site .wordmark {
     font-size: 30px;
   }
   .landing-site .brand-mark {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
   }
   .landing-site .desktop-nav,
   .landing-site .header-cta {
@@ -635,7 +687,7 @@ body:has(.landing-site) {
     gap: 25px;
   }
   .landing-site .hero .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     margin-bottom: 24px;
   }
   .landing-site h1 {
@@ -657,18 +709,6 @@ body:has(.landing-site) {
   .landing-site .trust-figure {
     width: min(100%, 470px);
     margin-inline: auto;
-  }
-  .landing-site .hero-baseline {
-    flex-wrap: wrap;
-    font-size: 8px;
-    margin-top: 8px;
-    gap: 15px;
-  }
-  .landing-site .hero-baseline span {
-    flex-basis: calc(50% - 15px);
-  }
-  .landing-site .hero-baseline a {
-    margin-left: auto;
   }
   .landing-site .why-section {
     margin-top: 20px;
@@ -725,14 +765,14 @@ body:has(.landing-site) {
     position: relative;
   }
   .landing-site .use-symbol {
-    position: absolute;
-    right: 25px;
-    top: 20px;
-    margin: 0;
-    font-size: 42px;
+    margin-block: 22px 0;
+  }
+  .landing-site .use-symbol svg {
+    width: 44px;
+    height: 44px;
   }
   .landing-site .use-tag {
-    margin-top: 35px;
+    margin-top: 22px;
   }
   .landing-site .use-list h3 {
     font-size: 28px;
@@ -789,5 +829,507 @@ body:has(.landing-site) {
   }
   .landing-site .footer-bottom span:nth-child(2) {
     display: none;
+  }
+}
+
+/* Interactions. All motion is switched off in the reduced-motion block at the end. */
+
+/* Hero diagram: four steps, each lighting the part of the network it describes. */
+.landing-site .trust-figure svg {
+  user-select: none;
+  /* Keeps the caption and step buttons on the first screen. */
+  /* Zoom also scales vh, so divide it back out. */
+  max-height: max(300px, calc(100vh / var(--zoom, 1) - 360px));
+}
+.landing-site .trust-figure .edges path {
+  stroke: #3d433b;
+  stroke-width: 1.5;
+  transition: stroke 0.3s;
+}
+.landing-site .trust-figure .edges .is-lit {
+  stroke: var(--signal);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+/* Aura stays full yellow; the other parts dim when their step isn't playing. */
+.landing-site .trust-figure .node:not(.aura) {
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.landing-site .trust-figure .node.is-lit {
+  opacity: 1;
+}
+/* An edge drawn once per meaning: assessments show only in their step. */
+.landing-site .trust-figure .edges .is-assess:not(.is-lit) {
+  stroke: transparent;
+}
+.landing-site .trust-figure .level-tag {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.landing-site .trust-figure:is([data-step="2"], [data-step="3"]) .level-tag {
+  opacity: 1;
+}
+.landing-site .trust-figure .aura-ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.landing-site .trust-figure figcaption {
+  display: block;
+  font: inherit;
+  color: var(--ink);
+}
+.landing-site .step-caption {
+  min-height: 3.4em;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.landing-site .step-caption strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.landing-site .step-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+.landing-site .step-list button {
+  position: relative;
+  border: 0;
+  border-top: 3px solid var(--line);
+  background: none;
+  padding: 12px 0 4px;
+  text-align: left;
+  font:
+    12px "DM Mono",
+    monospace;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.landing-site .step-list button span {
+  color: var(--signal);
+  margin-right: 4px;
+}
+.landing-site .step-list button:hover,
+.landing-site .step-list button[aria-current] {
+  color: var(--ink);
+}
+/* The bar over the current step fills while that step plays. */
+.landing-site .step-list button[aria-current]::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--signal);
+  transform-origin: left;
+}
+
+/* A governance vote, counted by wallet and by person. */
+.landing-site .vote-demo {
+  margin-top: 65px;
+  border-top: 1px solid #bdc5b5;
+  padding-top: 32px;
+  --tile: 42px;
+  --label: 72px;
+}
+.landing-site .vote-demo .eyebrow {
+  color: #56604f;
+}
+.landing-site .vote-demo h3 {
+  font-size: 30px;
+  margin-top: 12px;
+}
+.landing-site .toggle {
+  display: inline-flex;
+  border: 1px solid #20271e;
+}
+.landing-site .toggle button {
+  border: 0;
+  background: none;
+  padding: 11px 18px;
+  font-size: 13px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.landing-site .toggle button:hover {
+  background: #dde2d4;
+}
+.landing-site .toggle button[aria-pressed="true"] {
+  background: #20271e;
+  color: #edf0e6;
+}
+.landing-site .toggle button:focus-visible {
+  outline-offset: -5px;
+  outline-color: #d9fa62;
+}
+.landing-site .vote-body {
+  display: grid;
+  /* Fixed width for the ballot, so the tally never moves between modes. */
+  grid-template-columns: calc(var(--label) + 7 * var(--tile) + 56px) 1fr;
+  gap: 70px;
+  align-items: start;
+  margin-top: 30px;
+}
+.landing-site .vote-grid {
+  display: grid;
+  grid-template-columns: repeat(6, var(--wallet, var(--tile)));
+  grid-template-rows: repeat(2, var(--wallet, var(--tile)));
+  gap: 8px;
+  align-items: center;
+  margin-top: 24px;
+}
+.landing-site .vote-grid.is-grouped {
+  grid-template-columns: var(--label) repeat(7, var(--tile));
+  grid-template-rows: repeat(4, var(--tile));
+}
+.landing-site .vote-person {
+  grid-column: 1;
+  font:
+    11px "DM Mono",
+    monospace;
+  color: #56604f;
+  white-space: nowrap;
+  animation: landing-fade 0.4s 0.35s both;
+}
+.landing-site .vote-tile {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #20271e;
+  font-size: 15px;
+  cursor: pointer;
+  transform-origin: 0 0;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+.landing-site .vote-tile.is-yes {
+  background: #20271e;
+  color: #edf0e6;
+}
+.landing-site .vote-grid.is-lit .vote-tile:not(.is-same) {
+  opacity: 0.25;
+}
+/* Counting people, each person's extra wallets fade out of the count. */
+.landing-site .vote-grid.is-grouped .vote-tile.is-extra {
+  opacity: 0.3;
+  border-style: dashed;
+}
+.landing-site .vote-hint .on-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .landing-site .vote-hint .on-mouse {
+    display: none;
+  }
+  .landing-site .vote-hint .on-touch {
+    display: inline;
+  }
+}
+.landing-site .vote-tile.is-same {
+  background: #d9fa62;
+  color: #20271e;
+}
+.landing-site .vote-hint {
+  margin-top: 14px;
+  text-wrap: pretty;
+  font:
+    11px "DM Mono",
+    monospace;
+  color: #56604f;
+}
+.landing-site .vote-tally .eyebrow {
+  margin-bottom: 14px;
+}
+/* Each bar has its label above it, so the label reads at any bar width. */
+.landing-site .vote-bar {
+  position: relative;
+  height: 14px;
+  margin: 46px 0 12px;
+  background: #dde2d4;
+}
+.landing-site .vote-bar + .vote-bar {
+  margin-top: 30px;
+}
+.landing-site .vote-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #20271e;
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.landing-site .vote-bar.is-no i {
+  background: #56604f;
+}
+.landing-site .vote-bar span {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  font:
+    12px "DM Mono",
+    monospace;
+  color: #20271e;
+}
+.landing-site .vote-verdict {
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.landing-site .vote-note {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #56604f;
+}
+@media (max-width: 1050px) {
+  .landing-site .vote-body {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+@media (max-width: 760px) {
+  .landing-site .vote-demo {
+    /* Six wallets fill the row when counted by wallet; with a label and
+       seven per row when counted by person, they shrink to fit. */
+    --wallet: calc((100% - 40px) / 6);
+    --tile: calc((100% - 58px - 42px) / 7);
+    --label: 58px;
+  }
+  .landing-site .vote-grid,
+  .landing-site .vote-grid.is-grouped {
+    gap: 6px;
+    width: 100%;
+    /* Row heights follow the square wallets. */
+    grid-template-rows: none;
+  }
+  .landing-site .vote-tile {
+    font-size: 12px;
+  }
+  .landing-site .vote-person {
+    font-size: 11px;
+  }
+  .landing-site .vote-demo h3,
+  .landing-site .vote-verdict {
+    font-size: 24px;
+  }
+  .landing-site .step-caption {
+    font-size: 14px;
+    min-height: 4.8em;
+  }
+}
+
+/* Integration steps. On wide screens the flow stays in view beside the steps;
+   on narrow ones each step names its own stage. */
+.landing-site .step-stage {
+  display: none;
+}
+@media (min-width: 761px) {
+  .landing-site .process-intro,
+  .landing-site .faq-section > div:first-child {
+    position: sticky;
+    top: calc(var(--header) + 32px);
+    align-self: start;
+  }
+}
+@media (max-width: 760px) {
+  /* Each step names its own stage here, so the separate flow would repeat it. */
+  .landing-site .integration-flow {
+    display: none;
+  }
+  .landing-site .process-list .step-stage {
+    display: block;
+    margin-bottom: 8px;
+    font:
+      11px "DM Mono",
+      monospace;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .landing-site .process-list li.is-active .step-stage {
+    color: var(--signal);
+  }
+}
+.landing-site .process-list li > span {
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.landing-site .process-list li.is-active > span {
+  color: var(--signal);
+}
+
+/* Buttons and links. */
+.landing-site :is(.action, .header-cta) {
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
+}
+.landing-site :is(.action, .header-cta):active {
+  transform: scale(0.98);
+}
+.landing-site :is(.action, .text-link, .header-cta) span[aria-hidden] {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.landing-site
+  :is(.action, .text-link, .header-cta):is(:hover, :focus-visible)
+  span[aria-hidden] {
+  transform: translate(2px, -2px);
+}
+
+/* FAQ answers slide open where the browser can animate to height: auto. */
+.landing-site .faq-list details {
+  interpolate-size: allow-keywords;
+}
+.landing-site .faq-list details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.2s ease-out,
+    content-visibility 0.2s allow-discrete;
+}
+.landing-site .faq-list details[open]::details-content {
+  height: auto;
+}
+.landing-site .faq-list summary span {
+  transition: transform 0.2s;
+}
+
+/* Bigger tap areas for small links, without changing how they look. */
+.landing-site :is(.text-link, .footer-top nav a, .footer-bottom a) {
+  position: relative;
+}
+.landing-site :is(.text-link, .footer-top nav a, .footer-bottom a)::before {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+@media (max-width: 760px) {
+  .landing-site
+    :is(
+      .eyebrow,
+      .figure-heading,
+      .hero-note,
+      .use-tag,
+      .row-number,
+      .integration-flow,
+      .footer-bottom,
+      .vote-hint,
+      .process-list li > span
+    ) {
+    font-size: 11px;
+  }
+  .landing-site .figure-heading {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .landing-site .cta-options p {
+    font-size: 12px;
+  }
+  .landing-site .step-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .landing-site .step-list button {
+    min-height: 44px;
+    font-size: 11px;
+  }
+}
+
+/* Hero steps play in turn; sections fade up as they scroll into view. */
+/* Screen only: in print the observer never runs, so hidden content would
+   print blank. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .landing-site .trust-figure .edges .is-lit {
+    animation: landing-march 0.6s linear infinite;
+  }
+  .landing-site .trust-figure[data-step="2"] .aura-ring {
+    animation: landing-ring 1.6s ease-out infinite;
+  }
+  .landing-site
+    .trust-figure:not(.is-manual)
+    .step-list
+    button[aria-current]::after {
+    animation: landing-progress 5s linear;
+  }
+  /* Same selector plus .is-paused, so it outranks the shorthand above,
+     which would otherwise reset the play state to running. */
+  .landing-site
+    .trust-figure.is-paused:not(.is-manual)
+    .step-list
+    button[aria-current]::after {
+    animation-play-state: paused;
+  }
+  .landing-site [data-reveal] {
+    transition:
+      opacity 0.6s ease-out,
+      translate 0.6s ease-out;
+  }
+  .landing-site [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  .landing-site
+    :is(.protocol-principles, .process-list, .faq-list)
+    > [data-reveal]:nth-child(2) {
+    transition-delay: 0.1s;
+  }
+  .landing-site
+    :is(.protocol-principles, .process-list, .faq-list)
+    > [data-reveal]:nth-child(3) {
+    transition-delay: 0.2s;
+  }
+  .landing-site .faq-list > [data-reveal]:nth-child(4) {
+    transition-delay: 0.3s;
+  }
+}
+@keyframes landing-march {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@keyframes landing-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes landing-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes landing-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-site * {
+    transition: none !important;
+    animation: none !important;
+  }
+  /* Its own rule: a browser without ::details-content drops the whole rule. */
+  .landing-site .faq-list details::details-content {
+    transition: none;
+  }
+  /* The steps don't play, so no progress bar; the current step is marked in ink. */
+  .landing-site .step-list button::after {
+    display: none;
+  }
+  .landing-site .step-list button[aria-current] {
+    border-top-color: var(--ink);
   }
 }
